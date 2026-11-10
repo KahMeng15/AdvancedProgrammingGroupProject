@@ -1,5 +1,7 @@
 package com.smartlibrary.model;
 
+import java.time.LocalDate;
+
 import com.smartlibrary.model.enums.PaymentMethod;
 
 /**
@@ -16,5 +18,50 @@ import com.smartlibrary.model.enums.PaymentMethod;
  */
 public class Transaction {
     // Transaction definition
+
+    private int transactionId;
+    private int loanId;
+    private double amount;
+    private LocalDate paymentDate;
+    private PaymentMethod paymentMethod;
+
+    //Used when a new payment is made
+    public Transaction(int loanId, double amount, PaymentMethod paymentMethod) {
+        this.loanId = loanId;
+        this.amount = amount;
+        this.paymentMethod = paymentMethod;
+        this.paymentDate = LocalDate.now();
+    }
+
+    // Used when loading an EXISTING transaction from the database
+    public Transaction(int transactionId, int loanId, double amount,LocalDate paymentDate, PaymentMethod paymentMethod) {
+        this.transactionId = transactionId;
+        this.loanId = loanId;
+        this.amount = amount;
+        this.paymentDate = paymentDate;
+        this.paymentMethod = paymentMethod;
+    }
+
+    public int getTransactionId() {
+        return transactionId;
+    }
+    public void setTransactionId(int transactionId) {
+        this.transactionId = transactionId;
+    }
+
+    public int getLoanId() {
+        return loanId; 
+    }
+    public double getAmount() { 
+        return amount; 
+    }
+    public LocalDate getPaymentDate() { 
+        return paymentDate; 
+    }
+    public PaymentMethod getPaymentMethod() { 
+        return paymentMethod; 
+    }
+
+    
 }
 
