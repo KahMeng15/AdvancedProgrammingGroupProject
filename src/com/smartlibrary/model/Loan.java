@@ -153,6 +153,4 @@ public class Loan {
         this.status = status;
     }
 
-    //are these complete? I think we need to add a method to calculate fines based on overdue days, and maybe a method to mark the loan as returned.
-    //those will be implemented in the service layer, as they involve business logic and interactions with other components (like fines calculation and updating the loan status). The model should primarily represent the data structure.
 }
