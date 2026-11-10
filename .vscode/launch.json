@@ -1,0 +1,18 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "finecalculatortest",
+            "request": "launch",
+            "mainClass": "com.smartlibrary.service.finecalculatortest",
+            "projectName": "AdvancedProgrammingGroupProject_d6481ff7"
+        },
+        {
+            "type": "java",
+            "name": "Run JavaFX",
+            "request": "launch",
+            "mainClass": "${file}",
+            "vmArgs": "--module-path \"C:\\Users\\User\\Documents\\javafx-sdk-27\\lib\" --add-modules javafx.controls,javafx.fxml,javafx.media --enable-native-access=javafx.graphics --enable-native-access=javafx.media"
+        }
+    ]
+}
