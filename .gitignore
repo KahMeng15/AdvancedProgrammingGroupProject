@@ -1,0 +1,3 @@
+resources/db.properties
+lib/ojdbc11.jar
+bin/
