@@ -1,6 +1,7 @@
 package com.smartlibrary.dao;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Generic Data Access Object interface defining standard CRUD operations.
@@ -9,12 +10,12 @@ import java.util.List;
  * @param <T> Model type
  * @param <K> Primary Key type
  */
+
 public interface BaseDAO<T, K> {
-    // Methods to define:
-    // boolean insert(T entity);
-    // boolean update(T entity);
-    // boolean delete(K id);
-    // T findById(K id);
-    // List<T> findAll();
+    boolean insert(T entity);
+    boolean update(T entity);
+    boolean delete(K id);
+    Optional<T> findById(K id);
+    List<T> findAll();
 }
 
