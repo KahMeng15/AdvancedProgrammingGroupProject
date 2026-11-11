@@ -62,14 +62,6 @@ public class Loan {
         this.status = status;
     }
 
-    public boolean isOverdue() {
-        if (dateReturned != null) {
-            return false; // Already returned
-        }
-        // Compare current date with dateLoanEnd to determine if overdue
-        // This is a placeholder; actual implementation would require date parsing and comparison
-        return false;
-    }
 
     // Getters and Setters
 
@@ -152,5 +144,15 @@ public class Loan {
     public void setStatus(LoanStatus status) {
         this.status = status;
     }
+
+    public boolean isReturned() //sends true if datereturned is set
+    {
+        return dateReturned != null;
+    }
+
+    public boolean isOverdue() {
+        return !isReturned() && LocalDate.now().isAfter(dateLoanEnd);
+    }
+    
 
 }

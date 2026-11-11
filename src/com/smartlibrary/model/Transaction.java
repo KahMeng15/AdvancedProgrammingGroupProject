@@ -19,7 +19,7 @@ import com.smartlibrary.model.enums.PaymentMethod;
 public class Transaction {
     // Transaction definition
 
-    private int transactionId;
+    private String transactionId;
     private int loanId;
     private double amount;
     private LocalDate paymentDate;
@@ -34,7 +34,7 @@ public class Transaction {
     }
 
     // Used when loading an EXISTING transaction from the database
-    public Transaction(int transactionId, int loanId, double amount,LocalDate paymentDate, PaymentMethod paymentMethod) {
+    public Transaction(String transactionId, int loanId, double amount,LocalDate paymentDate, PaymentMethod paymentMethod) {
         this.transactionId = transactionId;
         this.loanId = loanId;
         this.amount = amount;
@@ -42,10 +42,10 @@ public class Transaction {
         this.paymentMethod = paymentMethod;
     }
 
-    public int getTransactionId() {
+    public String getTransactionId() {
         return transactionId;
     }
-    public void setTransactionId(int transactionId) {
+    public void setTransactionId(String transactionId) {
         this.transactionId = transactionId;
     }
 
