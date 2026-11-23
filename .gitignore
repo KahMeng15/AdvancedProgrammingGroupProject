@@ -1,3 +1,4 @@
 resources/db.properties
 lib/ojdbc11.jar
+lib/*.jar
 bin/

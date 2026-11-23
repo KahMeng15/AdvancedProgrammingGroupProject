@@ -11,6 +11,7 @@ import javafx.scene.layout.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import com.smartlibrary.view.UiComponents;
 
 /** Collects and validates input; the management view handles database writes. */
 public class BookFormDialog extends Stage {
@@ -47,8 +48,9 @@ public class BookFormDialog extends Stage {
         LocalDate added = existing == null ? LocalDate.now() : existing.getDateAdded();
 
         GridPane fields = new GridPane();
-        fields.setHgap(14);
+        fields.setHgap(16);
         fields.setVgap(8);
+        fields.getStyleClass().add("dialog-form");
         addField(fields, 0, "Asset number *", asset);
         addField(fields, 1, "Title *", title);
         addField(fields, 2, "Author *", author);
@@ -56,10 +58,10 @@ public class BookFormDialog extends Stage {
         addField(fields, 4, "Category *", category);
         addField(fields, 5, "Publisher", publisher);
         addField(fields, 6, "Publication date", publication);
-        addField(fields, 7, "Rack number", rack);
-        addField(fields, 8, "Shelf number", shelf);
-        addField(fields, 9, "Date added", new Label(added.toString()));
-        addField(fields, 10, "Status", status);
+        addField(fields, 7, "Status", status);
+        addField(fields, 8, "Rack number", rack);
+        addField(fields, 9, "Shelf number", shelf);
+        addField(fields, 10, "Date added", new Label(added.toString()));
 
         Button save = new Button("Save");
         Button cancel = new Button("Cancel");
@@ -81,20 +83,29 @@ public class BookFormDialog extends Stage {
             }
         });
         feedback.setWrapText(true);
-        content = new VBox(12, fields, feedback, new HBox(8, save, cancel));
+        content = new VBox(12, fields, feedback, UiComponents.dialogActions(save, cancel));
+        content.getStyleClass().add("dialog-content");
+        save.getStyleClass().add("primary-button");
+        cancel.getStyleClass().add("secondary-button");
         content.setPadding(new Insets(18));
-        setScene(new Scene(content, 460, 485));
+        Scene scene = new Scene(content, 480, 600);
+        UiComponents.applyStylesheet(scene);
+        setScene(scene);
+        setMinWidth(480);
+        setMinHeight(600);
         setOnCloseRequest(event -> {
             if (content.isDisabled()) { event.consume(); }
         });
     }
 
-    private void addField(GridPane grid, int row, String text, Control field) {
+    private void addField(GridPane fields, int row, String text, javafx.scene.Node field) {
         Label label = new Label(text);
-        label.setLabelFor(field);
-        field.setMaxWidth(Double.MAX_VALUE);
-        GridPane.setHgrow(field, Priority.ALWAYS);
-        grid.addRow(row, label, field);
+        if (field instanceof Control control) {
+            label.setLabelFor(control);
+            control.setMaxWidth(Double.MAX_VALUE);
+            GridPane.setHgrow(control, Priority.ALWAYS);
+        }
+        fields.addRow(row, label, field);
     }
 
     void showProgress() {

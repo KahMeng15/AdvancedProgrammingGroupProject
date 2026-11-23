@@ -1,21 +1,25 @@
 package com.smartlibrary;
 
 import javafx.application.Application;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
+import com.smartlibrary.view.LoginView;
+import com.smartlibrary.view.UiComponents;
 
-/**
- * Application Entry Point for Smart Library Management System.
- * Plain JavaFX Application (Programmatic UI).
- */
 public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        // Entry point to initialize primary stage and show LoginView
+        Scene scene = new Scene(new LoginView(), 1100, 700);
+        UiComponents.applyStylesheet(scene);
+        primaryStage.setTitle("Smart Library - Login");
+        primaryStage.setScene(scene);
+        primaryStage.setMinWidth(800);
+        primaryStage.setMinHeight(500);
+        primaryStage.show();
     }
 
     public static void main(String[] args) {
         launch(args);
     }
 }
-
