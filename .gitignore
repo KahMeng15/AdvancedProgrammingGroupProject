@@ -1,4 +1,4 @@
 resources/db.properties
-lib/ojdbc11.jar
-lib/*.jar
 bin/
+lib/*
+!lib/README.md
