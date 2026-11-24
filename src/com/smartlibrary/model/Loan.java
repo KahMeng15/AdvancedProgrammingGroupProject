@@ -1,7 +1,5 @@
 package com.smartlibrary.model;
 
-import java.time.LocalDate;
-
 import com.smartlibrary.model.enums.LoanStatus;
 import java.time.LocalDate;
 
@@ -23,137 +21,45 @@ import java.time.LocalDate;
  * Assigned to: Izhan (Borrow/Return + Fines)
  */
 public class Loan {
-    // Loan definition
+    // Attributes to include: loanId, assetNumber, userId, staffId, dateCreated,
+    // dateLoanStart, dateLoanEnd, dateReturned, transactionId, status
+    private final String loanId;
+    private final String assetNumber;
+    private final String userId;
+    private final String staffId;
+    private final LocalDate dateCreated;
+    private final LocalDate dateLoanStart;
+    private final LocalDate dateLoanEnd;
+    private final LocalDate dateReturned;
+    private final LoanStatus status;
 
-    public static final int LOAN_DURATION_DAYS = 14;
-    
-    private int loanId;
-    private String assetNumber;
-    private int userId;
-    private int staffId;
-    private LocalDate dateCreated;
-    private LocalDate dateLoanStart;
-    private LocalDate dateLoanEnd;
-    private LocalDate dateReturned;
-    private String transactionId;
-    private LoanStatus status;
-
-    // Constructor for creating a new loan
-    public Loan(String assetNumber, int userId, int staffId, LocalDate dateCreated, LocalDate dateLoanStart, LocalDate dateLoanEnd, String transactionId, LoanStatus status) {
-        this.assetNumber = assetNumber;
-        this.userId = userId;
-        this.staffId = staffId;
-        this.dateCreated = dateCreated;
-        this.dateLoanStart = dateLoanStart;
-        this.dateLoanEnd = dateLoanStart.plusDays(LOAN_DURATION_DAYS); // Automatically set due date
-        this.transactionId = transactionId;
-        this.status = status;
-    }
-    //used when loading an existing loan from the database
-    public Loan(int loanId, String assetNumber, int userId, int staffId, LocalDate dateCreated, LocalDate dateLoanStart, LocalDate dateLoanEnd, LocalDate dateReturned, String transactionId, LoanStatus status) {
-        this.loanId = loanId;
-        this.assetNumber = assetNumber;
-        this.userId = userId;
-        this.staffId = staffId;
+    public Loan(String loanId, String assetNumber, String userId, String staffId,
+                LocalDate dateCreated, LocalDate dateLoanStart, LocalDate dateLoanEnd,
+                LocalDate dateReturned, LoanStatus status) {
+        this.loanId = required(loanId, "Loan ID");
+        this.assetNumber = required(assetNumber, "Asset number");
+        this.userId = required(userId, "User ID");
+        this.staffId = staffId == null ? "" : staffId.trim();
         this.dateCreated = dateCreated;
         this.dateLoanStart = dateLoanStart;
         this.dateLoanEnd = dateLoanEnd;
         this.dateReturned = dateReturned;
-        this.transactionId = transactionId;
-        this.status = status;
+        this.status = status == null ? LoanStatus.ACTIVE : status;
     }
 
-
-    // Getters and Setters
-
-    //loanId
-    public int getLoanId() {
-        return loanId;
-    }
-    public void setLoanId(int loanId) {
-        this.loanId = loanId;
+    private static String required(String value, String field) {
+        String result = value == null ? "" : value.trim();
+        if (result.isEmpty()) throw new IllegalArgumentException(field + " is required.");
+        return result;
     }
 
-    //assetNumber
-    public String getAssetNumber() {
-        return assetNumber;
-    }
-    public void setAssetNumber(String assetNumber) {
-        this.assetNumber = assetNumber;
-    }
-
-    //userId
-    public int getUserId() {
-        return userId;
-    }
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
-
-    //staffId
-    public int getStaffId() {
-        return staffId;
-    }
-    public void setStaffId(int staffId) {
-        this.staffId = staffId;
-    }
-
-    //dateCreated
-    public LocalDate getDateCreated() {
-        return dateCreated;
-    }
-    public void setDateCreated(LocalDate dateCreated) {
-        this.dateCreated = dateCreated;
-    }
-
-    //dateLoanStart
-    public LocalDate getDateLoanStart() {
-        return dateLoanStart;
-    }
-    public void setDateLoanStart(LocalDate dateLoanStart) {
-        this.dateLoanStart = dateLoanStart;
-    }
-
-    //dateLoanEnd
-    public LocalDate getDateLoanEnd() {
-        return dateLoanEnd;
-    }
-    public void setDateLoanEnd(LocalDate dateLoanEnd) {
-        this.dateLoanEnd = dateLoanEnd;
-    }
-
-    //dateReturned
-    public LocalDate getDateReturned() {
-        return dateReturned;
-    }
-    public void setDateReturned(LocalDate dateReturned) {
-        this.dateReturned = dateReturned;
-    }
-
-    //transactionId
-    public String getTransactionId() {
-        return transactionId;
-    }
-    public void setTransactionId(String transactionId) {
-        this.transactionId = transactionId;
-    }
-
-    //status
-    public LoanStatus getStatus() {
-        return status;
-    }
-    public void setStatus(LoanStatus status) {
-        this.status = status;
-    }
-
-    public boolean isReturned() //sends true if datereturned is set
-    {
-        return dateReturned != null;
-    }
-
-    public boolean isOverdue() {
-        return !isReturned() && LocalDate.now().isAfter(dateLoanEnd);
-    }
-    
-
+    public String getLoanId() { return loanId; }
+    public String getAssetNumber() { return assetNumber; }
+    public String getUserId() { return userId; }
+    public String getStaffId() { return staffId; }
+    public LocalDate getDateCreated() { return dateCreated; }
+    public LocalDate getDateLoanStart() { return dateLoanStart; }
+    public LocalDate getDateLoanEnd() { return dateLoanEnd; }
+    public LocalDate getDateReturned() { return dateReturned; }
+    public LoanStatus getStatus() { return status; }
 }
