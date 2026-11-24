@@ -1,205 +1,152 @@
 package com.smartlibrary.view.book;
 
-import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.view.UiComponents;
 import com.smartlibrary.model.Book;
 import com.smartlibrary.model.enums.BookStatus;
-import com.smartlibrary.service.BookSearch;
-import java.sql.SQLException;
-import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import javafx.beans.binding.Bindings;
-import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
-import javafx.collections.transformation.SortedList;
-import javafx.concurrent.Task;
+import com.smartlibrary.util.DummyData;
 import javafx.geometry.Insets;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.collections.FXCollections;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.ObservableList;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
-import javafx.util.StringConverter;
 
-/** Catalog shared by the librarian and member screens. */
 public class BookManagementView extends VBox implements AutoCloseable {
-    private final BookDAO dao;
-    private final boolean librarian;
-    private final ObservableList<Book> books = FXCollections.observableArrayList();
-    private final FilteredList<Book> filtered = new FilteredList<>(books);
-    private final TableView<Book> table = new TableView<>();
-    private final TextField search = new TextField();
-    private final ComboBox<String> category = new ComboBox<>();
-    private final ComboBox<BookStatus> availability = new ComboBox<>();
-    private final Label feedback = new Label();
-    private final SimpleBooleanProperty busy = new SimpleBooleanProperty();
-    private final ExecutorService databaseWorker = Executors.newSingleThreadExecutor(work -> {
-        Thread thread = new Thread(work, "book-catalog-jdbc");
-        thread.setDaemon(true);
-        return thread;
-    });
-    private boolean closed;
+    private TableView<BookRow> currentTable;
+    private Runnable refreshBooks = () -> {};
+    private Runnable applyBookFilter = () -> {};
 
     public BookManagementView(boolean librarian) {
-        this(new BookDAO(), librarian);
-    }
+        setPadding(new Insets(28));
+        setSpacing(14);
+        getChildren().add(UiComponents.pageHeading(
+                librarian ? "Book Management" : "Book Catalog",
+                librarian ? "Manage the library book collection" : "Search books available in the library"));
 
-    public BookManagementView(BookDAO dao, boolean librarian) {
-        this.dao = dao;
-        this.librarian = librarian;
-        setSpacing(12);
-        setPadding(new Insets(18));
-
-        Label heading = new Label(librarian ? "Book Management" : "Book Catalog");
-        heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        TextField search = new TextField();
         search.setPromptText("Search by title, author or ISBN");
-        search.setAccessibleText("Search books by title, author or ISBN");
         HBox.setHgrow(search, Priority.ALWAYS);
-        category.setPromptText("All categories");
-        category.setAccessibleText("Category");
-        availability.setPromptText("All availability");
-        availability.setAccessibleText("Availability");
-        availability.getItems().addAll(BookStatus.values());
-        availability.setConverter(new StringConverter<BookStatus>() {
-            @Override
-            public String toString(BookStatus status) {
-                return status == null ? "" : switch (status) {
-                    case AVAILABLE -> "Available";
-                    case BORROWED -> "Borrowed";
-                    case RESERVED -> "Reserved";
-                    case LOST -> "Lost";
-                };
-            }
+        ComboBox<String> category = new ComboBox<>();
+        category.getItems().addAll("All Categories", "Programming", "Software", "Database");
+        category.setValue("All Categories");
+        category.setPromptText("Category");
 
-            @Override
-            public BookStatus fromString(String text) { return BookStatus.valueOf(text); }
-        });
-        search.textProperty().addListener((observable, oldValue, newValue) -> applyFilters());
-        category.valueProperty().addListener((observable, oldValue, newValue) -> applyFilters());
-        availability.valueProperty().addListener((observable, oldValue, newValue) -> applyFilters());
+        ComboBox<String> availability = new ComboBox<>();
+        availability.getItems().addAll("All Availability", "Available", "Borrowed", "Lost");
+        availability.setValue("All Availability");
+        availability.setPromptText("Availability");
+        HBox filters = new HBox(8, search, category, availability);
+        filters.getStyleClass().add("filter-bar");
+        getChildren().add(filters);
 
-        Button clear = new Button("Clear filters");
-        clear.setOnAction(event -> {
-            search.clear();
-            category.setValue(null);
-            availability.setValue(null);
-        });
-        HBox filters = new HBox(8, search, category, availability, clear);
-        setUpTable();
-
-        Button refresh = new Button("Refresh");
-        refresh.disableProperty().bind(busy);
-        refresh.setOnAction(event -> refresh());
-        Button details = new Button("View details");
-        details.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
-        details.setOnAction(event -> showDetails(selectedBook()));
-        HBox actions = new HBox(8, refresh, details);
-        if (librarian) {
-            Button add = new Button("Add book");
-            Button edit = new Button("Edit book");
-            Button delete = new Button("Delete book");
-            add.disableProperty().bind(busy);
-            edit.disableProperty().bind(busy.or(table.getSelectionModel().selectedItemProperty().isNull()));
-            delete.disableProperty().bind(Bindings.createBooleanBinding(
-                    () -> busy.get() || !canDelete(selectedBook()),
-                    busy, table.getSelectionModel().selectedItemProperty()));
-            add.setOnAction(event -> openForm(null));
-            edit.setOnAction(event -> openForm(selectedBook()));
-            delete.setOnAction(event -> deleteSelected());
-            actions.getChildren().addAll(add, edit, delete);
-        }
-
-        Label count = new Label();
-        count.textProperty().bind(Bindings.size(filtered).asString("%d matching copies"));
-        feedback.setWrapText(true);
-        getChildren().addAll(heading, filters, table, actions, count, feedback);
-        VBox.setVgrow(table, Priority.ALWAYS);
-        refresh();
-    }
-
-    private void setUpTable() {
+        TableView<BookRow> table = new TableView<>();
+        currentTable = table;
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.getColumns().addAll(List.of(
-                column("Asset number", Book::getAssetNumber, 110),
-                column("Title", Book::getTitle, 185),
-                column("Author", Book::getAuthor, 145),
-                column("ISBN", Book::getIsbn, 120),
-                column("Category", Book::getCategory, 110),
-                column("Status", book -> availability.getConverter().toString(book.getStatus()), 95)));
-        SortedList<Book> sorted = new SortedList<>(filtered);
-        sorted.comparatorProperty().bind(table.comparatorProperty());
-        table.setItems(sorted);
-        table.setPlaceholder(new Label("No matching books."));
-        table.setRowFactory(view -> {
-            TableRow<Book> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (event.getClickCount() == 2 && !row.isEmpty()) { showDetails(row.getItem()); }
-            });
-            return row;
+        table.getColumns().addAll(column("Asset Number", "asset"), column("Title", "title"),
+                column("Author", "author"), column("Category", "category"),
+                column("Status", "status"));
+        UiComponents.setTableRows(table, 10);
+        table.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2 && table.getSelectionModel().getSelectedItem() != null) {
+                showDetails(table.getSelectionModel().getSelectedItem().getBook());
+            }
         });
+        VBox.setVgrow(table, Priority.ALWAYS);
+        getChildren().add(table);
+
+        Label paginationText = new Label("Showing 4 books");
+        ObservableList<BookRow> source = FXCollections.observableArrayList();
+        FilteredList<BookRow> filtered = new FilteredList<>(source, row -> true);
+        table.setItems(filtered);
+        Runnable refresh = () -> {
+            source.clear();
+            DummyData.books().forEach(book -> source.add(new BookRow(book)));
+        };
+        refreshBooks = refresh;
+        refresh.run();
+        Runnable applyFilter = () -> {
+            String query = search.getText().trim().toLowerCase();
+            String categoryValue = category.getValue();
+            String availabilityValue = availability.getValue();
+            filtered.setPredicate(row -> {
+                boolean matchesText = query.isEmpty()
+                        || row.getTitle().toLowerCase().contains(query)
+                        || row.getAuthor().toLowerCase().contains(query)
+                        || row.getBook().getIsbn().toLowerCase().contains(query)
+                        || row.getAsset().toLowerCase().contains(query);
+                boolean matchesCategory = "All Categories".equals(categoryValue)
+                        || row.getCategory().equalsIgnoreCase(categoryValue);
+                boolean matchesAvailability = "All Availability".equals(availabilityValue)
+                        || row.getStatus().equalsIgnoreCase(availabilityValue);
+                return matchesText && matchesCategory && matchesAvailability;
+            });
+            paginationText.setText("Showing " + filtered.size() + " "
+                    + (filtered.size() == 1 ? "book" : "books"));
+        };
+        applyBookFilter = applyFilter;
+        applyFilter.run();
+        search.textProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
+        category.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
+        availability.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
+
+        Button view = new Button("View Details");
+        view.setOnAction(event -> {
+            BookRow selected = table.getSelectionModel().getSelectedItem();
+            if (selected != null) showDetails(selected.getBook());
+        });
+        Button add = UiComponents.actionButton("Add Book");
+        Button edit = new Button("Edit Book");
+        Button delete = new Button("Delete Book");
+        Label feedback = new Label();
+        feedback.getStyleClass().add("muted");
+        add.setOnAction(event -> openBookForm(null, feedback));
+        edit.setOnAction(event -> {
+            BookRow selected = table.getSelectionModel().getSelectedItem();
+            if (selected != null) openBookForm(selected.getBook(), feedback);
+        });
+        delete.setOnAction(event -> deleteSelected());
+        HBox actions = new HBox(8);
+        actions.getStyleClass().add("table-actions");
+        if (librarian) {
+            actions.getChildren().addAll(add, view, edit, delete);
+        } else {
+            actions.getChildren().add(view);
+        }
+        HBox pagination = new HBox(10, paginationText);
+        pagination.getStyleClass().add("pagination");
+        HBox tableFooter = new HBox(10, actions, UiComponents.spacer(), pagination);
+        tableFooter.getStyleClass().add("table-footer");
+        tableFooter.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        getChildren().addAll(tableFooter, feedback);
     }
 
-    private TableColumn<Book, String> column(String name, Function<Book, String> value, int width) {
-        TableColumn<Book, String> column = new TableColumn<>(name);
-        column.setPrefWidth(width);
-        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(value.apply(cell.getValue())));
+    private TableColumn<BookRow, String> column(String title, String property) {
+        TableColumn<BookRow, String> column = new TableColumn<>(title);
+        if ("Title".equals(title)) column.setPrefWidth(220);
+        if ("Author".equals(title)) column.setPrefWidth(180);
+        if ("Asset Number".equals(title)) column.setPrefWidth(120);
+        column.setCellValueFactory(new PropertyValueFactory<>(property));
         return column;
     }
 
-    private void applyFilters() {
-        String query = search.getText();
-        String selectedCategory = category.getValue();
-        BookStatus selectedStatus = availability.getValue();
-        filtered.setPredicate(book -> BookSearch.matches(book, query, selectedCategory, selectedStatus));
+    private Book selectedBook() {
+        BookRow selected = currentTable == null ? null : currentTable.getSelectionModel().getSelectedItem();
+        return selected == null ? null : selected.getBook();
     }
 
-    public void refresh() {
-        refresh("Catalog loaded.");
-    }
-
-    private void refresh(String successMessage) {
-        if (busy.get() || closed) { return; }
-        feedback.setText("Loading catalog…");
-        runDatabase(dao::findAll, rows -> {
-            String previous = category.getValue();
-            books.setAll(rows);
-            List<String> categories = rows.stream().map(Book::getCategory).distinct().sorted().toList();
-            category.getItems().setAll(categories);
-            category.setValue(categories.contains(previous) ? previous : null);
-            feedback.setText(successMessage);
-        }, error -> feedback.setText("Could not load books. " + errorMessage(error)));
-    }
-
-    private Book selectedBook() { return table.getSelectionModel().getSelectedItem(); }
-
-    private Window owner() { return getScene().getWindow(); }
-
-    private void showDetails(Book book) {
-        if (book != null) { new BookDetailDialog(owner(), book).show(); }
-    }
-
-    private void openForm(Book existing) {
-        if (!librarian || busy.get()) { return; }
-        BookFormDialog form = new BookFormDialog(owner(), existing, (dialog, book) -> save(dialog, book, existing));
-        form.show();
-    }
-
-    private void save(BookFormDialog form, Book book, Book existing) {
-        // Keep the form open so a failed save leaves the entered values available.
-        form.showProgress();
-        runDatabase(() -> existing == null ? dao.insert(book) : dao.update(book, existing.getStatus()),
-                changed -> {
-                    if (changed) {
-                        form.close();
-                        refresh(existing == null ? "Book added." : "Book updated.");
-                    } else {
-                        form.showError("This book changed or was removed. Cancel, refresh and try again.");
-                    }
-                }, error -> form.showError(errorMessage(error)));
+    private Window owner() {
+        return getScene() == null ? null : getScene().getWindow();
     }
 
     private boolean canDelete(Book book) {
@@ -208,55 +155,59 @@ public class BookManagementView extends VBox implements AutoCloseable {
 
     private void deleteSelected() {
         Book book = selectedBook();
-        if (!librarian || busy.get() || !canDelete(book)) { return; }
+        if (!canDelete(book)) {
+            return;
+        }
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
                 "Delete “" + book.getTitle() + "” (" + book.getAssetNumber() + ")?",
                 ButtonType.CANCEL, ButtonType.OK);
         confirmation.initOwner(owner());
         confirmation.setHeaderText("Delete this physical copy?");
-        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) { return; }
-        feedback.setText("Deleting book…");
-        runDatabase(() -> dao.delete(book.getAssetNumber()),
-                changed -> refresh(changed ? "Book deleted." : "Book could not be deleted. It may have changed."),
-                error -> feedback.setText(errorMessage(error)));
-    }
-
-    private String errorMessage(Throwable error) {
-        if (error instanceof SQLException sql) {
-            return switch (sql.getErrorCode()) {
-                case 1 -> "That asset number is already in use.";
-                case 942, 904 -> "Check the Oracle BOOKS table and column names.";
-                case 2292 -> "This copy has loan records and cannot be deleted.";
-                case 0 -> sql.getSQLState() != null
-                        ? "Check the JDBC driver and Oracle connection settings."
-                        : sql.getMessage();
-                default -> "Oracle operation failed (error " + sql.getErrorCode() + "). Check the database settings.";
-            };
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
         }
-        return "An unexpected error occurred. Try refreshing the catalog.";
+        DummyData.removeBook(book.getAssetNumber());
+        refreshBooks.run();
+        applyBookFilter.run();
     }
 
-    private <T> void runDatabase(Callable<T> operation, Consumer<T> success, Consumer<Throwable> failure) {
-        if (busy.get() || closed) { return; }
-        busy.set(true);
-        Task<T> task = new Task<>() {
-            @Override
-            protected T call() throws Exception { return operation.call(); }
-        };
-        task.setOnSucceeded(event -> {
-            busy.set(false);
-            if (!closed) { success.accept(task.getValue()); }
-        });
-        task.setOnFailed(event -> {
-            busy.set(false);
-            if (!closed) { failure.accept(task.getException()); }
-        });
-        databaseWorker.execute(task);
+    @Override public void close() {
     }
 
-    @Override
-    public void close() {
-        closed = true;
-        databaseWorker.shutdown();
+    private void showDetails(Book book) {
+        Window owner = getScene() == null ? null : getScene().getWindow();
+        new BookDetailDialog(owner, book).showAndWait();
+    }
+
+    private void openBookForm(Book existing, Label feedback) {
+        Window owner = getScene() == null ? null : getScene().getWindow();
+        BookFormDialog dialog = new BookFormDialog(owner, existing, (form, book) -> {
+            DummyData.addBook(book);
+            refreshBooks.run();
+            applyBookFilter.run();
+            feedback.setText((existing == null ? "Added" : "Updated") + " "
+                    + book.getTitle() + " in the sample catalog.");
+            form.close();
+        });
+        dialog.showAndWait();
+    }
+
+    public static final class BookRow {
+        private final Book book;
+        private final String asset, title, author, category, status;
+        public BookRow(Book book) {
+            this.book = book;
+            this.asset = book.getAssetNumber();
+            this.title = book.getTitle();
+            this.author = book.getAuthor();
+            this.category = book.getCategory();
+            this.status = book.getStatus().name();
+        }
+        public Book getBook() { return book; }
+        public String getAsset() { return asset; }
+        public String getTitle() { return title; }
+        public String getAuthor() { return author; }
+        public String getCategory() { return category; }
+        public String getStatus() { return status; }
     }
 }
