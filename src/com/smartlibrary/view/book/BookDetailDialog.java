@@ -5,13 +5,13 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import com.smartlibrary.view.UiComponents;
 
 /** Shows the catalog information for one physical copy. */
 public class BookDetailDialog extends Stage {
@@ -23,6 +23,9 @@ public class BookDetailDialog extends Stage {
         GridPane details = new GridPane();
         details.setHgap(16);
         details.setVgap(9);
+        details.getStyleClass().add("dialog-grid");
+        details.getColumnConstraints().addAll(
+                new ColumnConstraints(140), new ColumnConstraints(250));
         addDetail(details, 0, "Asset number", book.getAssetNumber());
         addDetail(details, 1, "Title", book.getTitle());
         addDetail(details, 2, "Author", book.getAuthor());
@@ -38,12 +41,16 @@ public class BookDetailDialog extends Stage {
         Button close = new Button("Close");
         close.setCancelButton(true);
         close.setOnAction(event -> close());
-        ScrollPane scroll = new ScrollPane(details);
-        scroll.setFitToWidth(true);
-        VBox content = new VBox(16, scroll, close);
-        VBox.setVgrow(scroll, Priority.ALWAYS);
+        VBox content = new VBox(16, details, UiComponents.dialogActions(close));
+        content.getStyleClass().add("dialog-content");
+        close.getStyleClass().add("secondary-button");
         content.setPadding(new Insets(18));
-        setScene(new Scene(content, 490, 420));
+        content.setSpacing(16);
+        Scene scene = new Scene(content, 440, 390);
+        UiComponents.applyStylesheet(scene);
+        setScene(scene);
+        setMinWidth(440);
+        setMinHeight(390);
     }
 
     private void addDetail(GridPane details, int row, String name, Object value) {

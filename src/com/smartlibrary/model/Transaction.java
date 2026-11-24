@@ -3,6 +3,7 @@ package com.smartlibrary.model;
 import java.time.LocalDate;
 
 import com.smartlibrary.model.enums.PaymentMethod;
+import java.time.LocalDate;
 
 /**
  * Model representing a fine payment transaction.
@@ -65,3 +66,15 @@ public class Transaction {
     
 }
 
+    private static String required(String value, String field) {
+        String result = value == null ? "" : value.trim();
+        if (result.isEmpty()) throw new IllegalArgumentException(field + " is required.");
+        return result;
+    }
+
+    public String getTransactionId() { return transactionId; }
+    public String getLoanId() { return loanId; }
+    public double getAmount() { return amount; }
+    public LocalDate getPaymentDate() { return paymentDate; }
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+}

@@ -3,6 +3,7 @@ package com.smartlibrary.model;
 import java.time.LocalDate;
 
 import com.smartlibrary.model.enums.LoanStatus;
+import java.time.LocalDate;
 
 /**
  * Model representing a book borrowing record.
