@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "App",
+            "request": "launch",
+            "mainClass": "com.smartlibrary.App",
+            "projectName": "AdvancedProgrammingGroupProject_2af5d20b"
+        },
+        {
+            "type": "java",
             "name": "finecalculatortest",
             "request": "launch",
             "mainClass": "com.smartlibrary.service.finecalculatortest",

@@ -1,0 +1,18 @@
+{
+    "java.project.sourcePaths": [
+        "lib"
+    ],
+    "java.project.referencedLibraries": [
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/jdk.jsobject.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.base.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.web.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.swing.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.media.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.graphics.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/jfx.incubator.richtext.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/jfx.incubator.input.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.fxml.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx.controls.jar",
+        "/Users/sarah/Downloads/Library Management System/AdvancedProgrammingGroupProject/lib/javafx-swt.jar"
+    ]
+}
