@@ -29,11 +29,22 @@ import javafx.scene.control.ComboBox;
 public class OverdueFinesView extends VBox {
     private Runnable refreshOverdues = () -> {};
     private Runnable applyOverdueFilter = () -> {};
+
+    // Members only see their own overdue loans; librarians see everyone
+    private final boolean librarian;
+    private final String currentUserId;
+    private final String currentUserName;
+
     public OverdueFinesView() {
         this(true);
     }
 
     public OverdueFinesView(boolean librarian) {
+        this.librarian = librarian;
+        com.smartlibrary.model.Person user = com.smartlibrary.util.SessionContext.getCurrentUser();
+        this.currentUserId = user == null ? "" : user.getUserId();
+        this.currentUserName = user == null ? "" : user.getName();
+
         setPadding(new Insets(28));
         setSpacing(14);
         String title = librarian ? "Overdue & Fines" : "My Fines";
@@ -41,10 +52,17 @@ public class OverdueFinesView extends VBox {
                 ? "Review overdue loans and outstanding payments"
                 : "View your overdue loans and outstanding payments";
         getChildren().add(UiComponents.pageHeading(title, subtitle));
-        HBox cards = new HBox(10,
-                UiComponents.card(librarian ? "Overdue Loans" : "My Overdue Loans",
-                        DummyData.overdueBooks(), ""),
-                UiComponents.card("Outstanding Fines", DummyData.outstandingFines(), ""));
+        javafx.scene.layout.VBox overdueCard = UiComponents.card(
+                librarian ? "Overdue Loans" : "My Overdue Loans",
+                "0", "");
+        javafx.scene.layout.VBox finesCard = UiComponents.card(
+                "Outstanding Fines", "RM0.00", "");
+        // Grab the value labels so the cards can be updated with real counts
+        javafx.scene.control.Label overdueValue =
+                (javafx.scene.control.Label) overdueCard.getChildren().get(1);
+        javafx.scene.control.Label finesValue =
+                (javafx.scene.control.Label) finesCard.getChildren().get(1);
+        HBox cards = new HBox(10, overdueCard, finesCard);
         for (javafx.scene.Node card : cards.getChildren()) {
             if (card instanceof javafx.scene.layout.Region) {
                 HBox.setHgrow(card, Priority.ALWAYS);
@@ -71,7 +89,27 @@ public class OverdueFinesView extends VBox {
         table.setItems(filtered);
         refreshOverdues = () -> {
             source.clear();
-            DummyData.overdueLoans().forEach(item -> source.add(new Row(item)));
+            for (DummyData.Overdue item : DummyData.overdueLoans()) {
+                // Members: only show rows belonging to the logged-in user.
+                // DummyData rows carry only the member name, so match on it
+                // until this screen is wired to the database (user IDs).
+                if (!librarian && !currentUserName.equals(item.getMember())) {
+                    continue;
+                }
+                source.add(new Row(item));
+            }
+
+            // Update stat cards from the actual rows shown
+            overdueValue.setText(String.valueOf(source.size()));
+
+            double total = 0.0;
+            for (Row row : source) {
+                // Fines only count while unpaid
+                if (!"Paid".equalsIgnoreCase(row.getPayment())) {
+                    total += parseFine(row.getFine());
+                }
+            }
+            finesValue.setText(String.format("RM%.2f", total));
         };
         refreshOverdues.run();
         applyOverdueFilter = () -> {
@@ -134,6 +172,15 @@ public class OverdueFinesView extends VBox {
         if ("Member".equals(title) || "Book".equals(title)) column.setPrefWidth(190);
         column.setCellValueFactory(new PropertyValueFactory<>(property));
         return column;
+    }
+
+    // Parses a fine string like "RM4.00" into 4.0
+    private double parseFine(String fine) {
+        try {
+            return Double.parseDouble(fine.replace("RM", "").trim());
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
     }
 
     public static final class Row {

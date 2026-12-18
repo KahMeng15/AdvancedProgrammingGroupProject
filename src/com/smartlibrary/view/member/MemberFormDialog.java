@@ -72,7 +72,7 @@ public class MemberFormDialog extends Stage {
         Label identityLabel = new Label();
         TextField identity = new TextField();
 
-        identity.setEditable(false);
+        identity.setEditable(isNewMember);
 
         if (existing instanceof Student) {
             identity.setText(
@@ -115,37 +115,17 @@ public class MemberFormDialog extends Stage {
         HBox.setHgrow(password, Priority.ALWAYS);
         password.setMaxWidth(Double.MAX_VALUE);
 
-        // Update identity field according to member type
+        // Update identity field label according to member type
         Runnable updateIdentityField = () -> {
 
             String selectedType = type.getValue();
 
             if ("Staff".equals(selectedType)) {
                 identityLabel.setText("Staff ID *");
-                identity.setPromptText("Automatically generated");
+                identity.setPromptText("e.g. STF001");
             } else {
                 identityLabel.setText("Student ID *");
-                identity.setPromptText("Automatically generated");
-            }
-
-            // Generate ID only when registering a new member
-            if (isNewMember) {
-                try {
-                    identity.setText(
-                            generateIdentityId(selectedType)
-                    );
-
-                    feedback.setText("");
-
-                } catch (Exception ex) {
-                    identity.clear();
-
-                    feedback.setText(
-                            "Unable to generate ID. Check database connection."
-                    );
-
-                    ex.printStackTrace();
-                }
+                identity.setPromptText("e.g. STU001");
             }
         };
 
@@ -336,54 +316,28 @@ public class MemberFormDialog extends Stage {
     }
 
     /**
-     * Generates a random 4-digit temporary password.
+     * Generates a random 8-character temporary password
+     * mixing uppercase, lowercase and digits.
      */
     private String generateTemporaryPassword() {
 
-        int number = 1000 + random.nextInt(9000);
+        String upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        String lower = "abcdefghijkmnopqrstuvwxyz";
+        String digits = "23456789";
 
-        return String.valueOf(number);
-    }
+        String pool = upper + lower + digits;
 
-    /**
-     * Generates the next Student ID or Staff ID
-     * based on existing database records.
-     */
-    private String generateIdentityId(String memberType) {
+        StringBuilder password = new StringBuilder();
 
-        String prefix = "Staff".equals(memberType)
-                ? "STF"
-                : "STU";
+        password.append(upper.charAt(random.nextInt(upper.length())));
+        password.append(lower.charAt(random.nextInt(lower.length())));
+        password.append(digits.charAt(random.nextInt(digits.length())));
 
-        int maxNumber = 0;
-
-        for (Member member : dao.findAll()) {
-
-            String currentId = null;
-
-            if ("Student".equals(memberType)
-                    && member instanceof Student) {
-
-                currentId = ((Student) member).getStudentId();
-
-            } else if ("Staff".equals(memberType)
-                    && member instanceof Staff) {
-
-                currentId = ((Staff) member).getStaffId();
-            }
-
-            if (currentId != null
-                    && currentId.matches(prefix + "\\d+")) {
-
-                int number = Integer.parseInt(
-                        currentId.substring(prefix.length())
-                );
-
-                maxNumber = Math.max(maxNumber, number);
-            }
+        for (int i = 3; i < 8; i++) {
+            password.append(pool.charAt(random.nextInt(pool.length())));
         }
 
-        return String.format("%s%03d", prefix, maxNumber + 1);
+        return password.toString();
     }
 
     // Add a labelled field to the form

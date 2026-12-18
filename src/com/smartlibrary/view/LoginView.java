@@ -9,7 +9,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -52,11 +55,40 @@ public class LoginView extends VBox {
         loginButton.setOnAction(event -> login());
         passwordField.setOnAction(event -> login());
 
+        Button signUpButton = new Button("Sign Up");
+        signUpButton.setMaxWidth(300);
+        signUpButton.getStyleClass().add("secondary-button");
+        signUpButton.setOnAction(event -> {
+            SignUpDialog dialog = new SignUpDialog(getScene().getWindow());
+            dialog.showAndWait();
+            usernameField.clear();
+            passwordField.clear();
+            // Only show confirmation when an account was actually created
+            if (dialog.isRegistrationSuccess()) {
+                feedback.setText("Account created! You can now sign in.");
+            } else {
+                feedback.setText("");
+            }
+        });
+
+        // "———— Don't have an account? ————" divider above the Sign Up button
+        Region dividerLine = new Region();
+        dividerLine.getStyleClass().add("divider-line");
+        HBox.setHgrow(dividerLine, Priority.ALWAYS);
+        Region dividerLine2 = new Region();
+        dividerLine2.getStyleClass().add("divider-line");
+        HBox.setHgrow(dividerLine2, Priority.ALWAYS);
+        Label orLabel = new Label("Don't have an account?");
+        orLabel.getStyleClass().add("divider-label");
+        HBox orDivider = new HBox(10, dividerLine, orLabel, dividerLine2);
+        orDivider.setAlignment(Pos.CENTER);
+        orDivider.setMaxWidth(300);
+
         feedback.setWrapText(true);
         feedback.setMaxWidth(300);
 
         getChildren().addAll(title, subtitle, usernameField, passwordField,
-                loginButton, feedback);
+                loginButton, orDivider, signUpButton, feedback);
     }
 
     private void login() {

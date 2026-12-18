@@ -19,7 +19,13 @@
             "name": "Run JavaFX",
             "request": "launch",
             "mainClass": "${file}",
-            "vmArgs": "--module-path \"C:\\Users\\User\\Documents\\javafx-sdk-27\\lib\" --add-modules javafx.controls,javafx.fxml,javafx.media --enable-native-access=javafx.graphics --enable-native-access=javafx.media"
+            "projectName": "AdvancedProgrammingGroupProject_2af5d20b",
+            "vmArgs": "--module-path \"${workspaceFolder}/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media --enable-native-access=javafx.graphics --enable-native-access=javafx.media",
+            "classPaths": [
+                "${workspaceFolder}/bin",
+                "${workspaceFolder}/resources",
+                "${workspaceFolder}/lib/*"
+            ]
         }
     ]
 }
