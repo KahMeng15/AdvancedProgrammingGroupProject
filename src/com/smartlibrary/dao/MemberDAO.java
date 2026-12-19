@@ -17,15 +17,6 @@ import java.util.Optional;
 /**
  * Data Access Object for USERS & MEMBERS table operations via JDBC.
  * Supports polymorphic mapping between Person, Member, Student, Staff, and Librarian.
- * 
- * Operations implemented:
- * - Register new member (Student / Staff)
- * - Update member details
- * - Remove member
- * - Query member by User ID / Student ID / Staff ID
- * - Authentication validation (login) for all Person types
- * 
- * Assigned to: KM (Database Lead)
  */
 
 public class MemberDAO implements BaseDAO<Member, String> {
@@ -377,46 +368,4 @@ public class MemberDAO implements BaseDAO<Member, String> {
         }
     }
 
-    /**
-     * Standalone main test runner.
-     */
-    public static void main(String[] args) {
-        MemberDAO dao = new MemberDAO();
-
-        System.out.println("=== 1. Testing authenticate (admin / password123) ===");
-        Optional<Person> admin = dao.authenticate("admin", "password123");
-        admin.ifPresentOrElse(
-            p -> System.out.println("Login Success: " + p + " (Is Librarian: " + (p instanceof Librarian) + ")"),
-            () -> System.err.println("Login Failed!")
-        );
-
-        System.out.println("\n=== 2. Testing findAll() Members ===");
-        List<Member> members = dao.findAll();
-        System.out.println("Total members found: " + members.size());
-        members.forEach(m -> System.out.println("  -> " + m + " (Limit: " + m.getLoanLimit() + ")"));
-
-        System.out.println("\n=== 3. Testing insert, findById & delete (Staff member) ===");
-        Staff testStaff = new Staff(
-            "TEST-STAFF",
-            "Prof. Alan Turing",
-            "alan@example.edu.my",
-            "019-1122334",
-            "aturing",
-            "staffpass",
-            null,
-            null,
-            "STF999"
-        );
-
-        boolean inserted = dao.insert(testStaff);
-        System.out.println("Inserted staff: " + inserted);
-
-        Optional<Member> found = dao.findById("TEST-STAFF");
-        found.ifPresent(m -> System.out.println("Found inserted: " + m + " (Limit: " + m.getLoanLimit() + ")"));
-
-        boolean deleted = dao.delete("TEST-STAFF");
-        System.out.println("Deleted test staff: " + deleted);
-
-        DatabaseConnection.closeConnection();
-    }
 }

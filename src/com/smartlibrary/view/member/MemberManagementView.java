@@ -27,7 +27,6 @@ import java.util.List;
 
 public class MemberManagementView extends VBox {
 
-    // Connect to MemberDAO
     private final MemberDAO dao = new MemberDAO();
 
     public MemberManagementView() {
@@ -42,14 +41,12 @@ public class MemberManagementView extends VBox {
                 )
         );
 
-        // Search field
         TextField search = new TextField();
         search.setPromptText(
                 "Search by name, user ID or student/staff ID"
         );
         HBox.setHgrow(search, Priority.ALWAYS);
 
-        // Member type filter
         ComboBox<String> memberType = new ComboBox<>();
         memberType.getItems().addAll(
                 "All Member Types",
@@ -58,10 +55,8 @@ public class MemberManagementView extends VBox {
         );
         memberType.setValue("All Member Types");
 
-        // Register button
         Button register = UiComponents.actionButton("Register Member");
 
-        // Table
         TableView<MemberRow> table = new TableView<>();
         table.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY
@@ -75,7 +70,6 @@ public class MemberManagementView extends VBox {
                 column("Status", "status")
         );
 
-        // Table data
         ObservableList<MemberRow> source =
                 FXCollections.observableArrayList();
 
@@ -86,7 +80,7 @@ public class MemberManagementView extends VBox {
 
         Label paginationText = new Label();
 
-        // Load members from database
+        // reload the list so search and filters always match the database
         Runnable refreshMembers = () -> {
 
             try {
@@ -107,7 +101,7 @@ public class MemberManagementView extends VBox {
             }
         };
 
-        // Apply search and member type filter
+        // a member matches when the text is in name/ID/email AND the type matches
         Runnable applyMemberFilter = () -> {
 
             String query = search.getText().trim();
@@ -150,7 +144,6 @@ public class MemberManagementView extends VBox {
             }
         };
 
-        // Register member
         register.setOnAction(event -> {
 
             Window owner = getScene() == null
@@ -173,23 +166,19 @@ public class MemberManagementView extends VBox {
         filters.getStyleClass().add("filter-bar");
         getChildren().add(filters);
 
-        // Initial database loading
         refreshMembers.run();
         applyMemberFilter.run();
 
-        // Search listener
         search.textProperty().addListener(
                 (observable, oldValue, newValue) ->
                         applyMemberFilter.run()
         );
 
-        // Filter listener
         memberType.valueProperty().addListener(
                 (observable, oldValue, newValue) ->
                         applyMemberFilter.run()
         );
 
-        // Double-click to view member details
         table.setOnMouseClicked(event -> {
 
             if (event.getClickCount() == 2
@@ -208,7 +197,6 @@ public class MemberManagementView extends VBox {
         VBox.setVgrow(table, Priority.ALWAYS);
         getChildren().add(table);
 
-        // View Profile button
         Button view = new Button("View Profile");
 
         view.setOnAction(event -> {
@@ -221,7 +209,6 @@ public class MemberManagementView extends VBox {
             }
         });
 
-        // Edit Member button
         Button edit = new Button("Edit Member");
 
         edit.setOnAction(event -> {
@@ -247,7 +234,6 @@ public class MemberManagementView extends VBox {
             applyMemberFilter.run();
         });
 
-        // Delete Member button
         Button delete = new Button("Delete Member");
 
         delete.setOnAction(event -> {
@@ -289,7 +275,6 @@ public class MemberManagementView extends VBox {
             }
         });
 
-        // Table actions
         HBox actions = new HBox(
                 8,
                 view,
@@ -322,7 +307,6 @@ public class MemberManagementView extends VBox {
         getChildren().add(tableFooter);
     }
 
-    // Show member details
     private void showDetails(Member member) {
 
         Window owner = getScene() == null
@@ -332,7 +316,6 @@ public class MemberManagementView extends VBox {
         new MemberDetailDialog(owner, member).showAndWait();
     }
 
-    // Display error message
     private void showError(String message, Exception ex) {
 
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -344,7 +327,6 @@ public class MemberManagementView extends VBox {
         alert.showAndWait();
     }
 
-    // Display information message
     private void showMessage(String message) {
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -356,7 +338,6 @@ public class MemberManagementView extends VBox {
         alert.showAndWait();
     }
 
-    // Table column creation
     private TableColumn<MemberRow, String> column(
             String title,
             String property
@@ -376,7 +357,6 @@ public class MemberManagementView extends VBox {
         return column;
     }
 
-    // Member table row
     public static final class MemberRow {
 
         private final Member member;

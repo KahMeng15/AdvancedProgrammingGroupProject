@@ -29,8 +29,6 @@ import javafx.scene.Scene;
 /**
  * Main application shell / container with navigation sidebar and dynamic content area.
  * Pure JavaFX implementation.
- * 
- * Assigned to: Qaiyyum (UI Mockup & Dashboard Lead)
  */
 public class MainLayout extends BorderPane {
     private final boolean librarian;

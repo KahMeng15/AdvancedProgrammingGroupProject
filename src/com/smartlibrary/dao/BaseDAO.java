@@ -5,10 +5,6 @@ import java.util.Optional;
 
 /**
  * Generic Data Access Object interface defining standard CRUD operations.
- * Assigned to: KM (Database Lead)
- *
- * @param <T> Model type
- * @param <K> Primary Key type
  */
 
 public interface BaseDAO<T, K> {

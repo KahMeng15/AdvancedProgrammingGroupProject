@@ -12,13 +12,6 @@ import java.util.Optional;
 
 /**
  * Data Access Object for BOOKS table operations via JDBC.
- * 
- * Operations implemented:
- * - CRUD operations (insert, update, delete, findById, findAll)
- * - Live search by title, author, ISBN
- * - Filter by category and status
- * 
- * Assigned to: KM (Database Lead)
  */
 
 public class BookDAO implements BaseDAO<Book, String> {
@@ -236,49 +229,4 @@ public class BookDAO implements BaseDAO<Book, String> {
         return 0;
     }
 
-    /**
-     * Standalone main method to test BookDAO operations against Oracle DB.
-     */
-    public static void main(String[] args) {
-        BookDAO bookDAO = new BookDAO();
-
-        System.out.println("=== 1. Testing findAll() ===");
-        List<Book> allBooks = bookDAO.findAll();
-        System.out.println("Total books found: " + allBooks.size());
-        allBooks.forEach(b -> System.out.println("  -> " + b));
-
-        System.out.println("\n=== 2. Testing findById('B001') ===");
-        Optional<Book> book1 = bookDAO.findById("B001");
-        book1.ifPresentOrElse(
-            b -> System.out.println("Found: " + b),
-            () -> System.out.println("Book B001 not found.")
-        );
-
-        System.out.println("\n=== 3. Testing search('Code') ===");
-        List<Book> searchResults = bookDAO.search("Code");
-        searchResults.forEach(b -> System.out.println("  -> " + b));
-
-        System.out.println("\n=== 4. Testing insert() & delete() ===");
-        Book testBook = new Book(
-            "TEST-001",
-            "Effective Java (Testing)",
-            "Joshua Bloch",
-            "9780134685991",
-            "Computer Science",
-            "Addison-Wesley",
-            null,
-            "R-09",
-            "S-01",
-            LocalDate.now(),
-            BookStatus.AVAILABLE
-        );
-
-        boolean inserted = bookDAO.insert(testBook);
-        System.out.println("Inserted test book: " + inserted);
-
-        boolean deleted = bookDAO.delete("TEST-001");
-        System.out.println("Deleted test book: " + deleted);
-
-        DatabaseConnection.closeConnection();
-    }
 }

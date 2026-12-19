@@ -11,13 +11,6 @@ import java.util.Optional;
 
 /**
  * Data Access Object for fine payment transactions via JDBC.
- * 
- * Operations implemented:
- * - Record new payment transaction
- * - Query transactions by loan or user
- * - Calculate total fines collected
- * 
- * Assigned to: KM (Database Lead)
  */
 
 public class TransactionDAO implements BaseDAO<Transaction, String> {
@@ -183,19 +176,4 @@ public class TransactionDAO implements BaseDAO<Transaction, String> {
         return 0.0;
     }
 
-    /**
-     * Standalone main test runner.
-     */
-    public static void main(String[] args) {
-        TransactionDAO txDAO = new TransactionDAO();
-
-        System.out.println("=== 1. Testing Total Fines Collected ===");
-        System.out.printf("Total Fines Collected: RM %.2f%n", txDAO.getTotalFinesCollected());
-
-        System.out.println("\n=== 2. Testing findAll() ===");
-        List<Transaction> list = txDAO.findAll();
-        System.out.println("Total transactions found: " + list.size());
-
-        DatabaseConnection.closeConnection();
-    }
 }

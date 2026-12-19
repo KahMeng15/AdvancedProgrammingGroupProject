@@ -113,6 +113,7 @@ public class BorrowReturnView extends VBox {
         HBox actions = new HBox(8, viewDetails, refresh);
         actions.getStyleClass().add("table-actions");
 
+        // librarian actions act on the selected row only
         if (librarian) {
             Button approve = new Button("Approve Request");
             Button reject = new Button("Reject Request");
@@ -170,6 +171,7 @@ public class BorrowReturnView extends VBox {
             bookTitles.put(book.getAssetNumber(), book.getTitle());
         }
 
+        // members only see their own loans
         java.util.List<Loan> loans = librarian
                 ? loanService.findAllLoans()
                 : loanService.findLoansByUser(currentUserId);

@@ -27,15 +27,12 @@ import javafx.util.Duration;
 import java.time.LocalDate;
 
 /**
- * Self-registration dialog allowing a new Student or Staff member
- * to create their own library account from the Login screen.
- * The account is activated immediately after successful registration.
+ * Sign-up dialog for new Student and Staff accounts.
  */
 public class SignUpDialog extends Stage {
 
     private final MemberDAO dao = new MemberDAO();
 
-    // Set to true only when the account insert succeeds
     private boolean registrationSuccess = false;
 
     // Form controls shared between the constructor and checkIdentity()
@@ -72,13 +69,10 @@ public class SignUpDialog extends Stage {
 
         feedback.setWrapText(true);
 
-        // Duplicate-ID status shown under the identity field (red when taken)
         identityStatus.setWrapText(true);
         identityStatus.getStyleClass().add("identity-status");
 
-        // Check the ID against the database after the user stops typing.
-        // A short pause (javafx Timeline) keeps the form responsive; each
-        // check is one lightweight query instead of one per keystroke.
+        // only check the ID once the user stops typing
         Timeline checkDelay = new Timeline(new KeyFrame(Duration.millis(350),
                 event -> checkIdentity()));
 
@@ -87,13 +81,11 @@ public class SignUpDialog extends Stage {
             checkDelay.playFromStart();
         };
 
-        // Auto-format the ID: uppercase it and keep the required letter
-        // prefix (ST for students, STF for staff) so users can't omit it
+        // force the ST/STF prefix and uppercase so IDs stay consistent
         identity.textProperty().addListener((obs, oldVal, newVal) -> {
             String prefix = "Staff".equals(type.getValue()) ? "STF" : "ST";
             String fixed = newVal.toUpperCase();
             if (!fixed.startsWith(prefix)) {
-                // Strip any partial/incorrect prefix, then force the correct one
                 String digits = fixed.replaceFirst("^STF?|^ST", "")
                         .replaceAll("[^0-9]", "");
                 fixed = prefix + digits;
@@ -119,8 +111,6 @@ public class SignUpDialog extends Stage {
         addField(fields, 0, "Full Name *", name);
         addField(fields, 1, "Member Type", type);
 
-        // ID field with its status message in the same cell so the
-        // grid rows stay aligned whether or not a warning is shown
         VBox identityBox = new VBox(3, identity, identityStatus);
         identityStatus.managedProperty().bind(
                 identityStatus.textProperty().isNotEmpty());
@@ -141,7 +131,6 @@ public class SignUpDialog extends Stage {
             feedback.setText("");
             feedback.setStyle("");
 
-            // Basic validation with inline red feedback
             if (name.getText().isBlank()
                     || identity.getText().isBlank()
                     || email.getText().isBlank()
@@ -150,8 +139,7 @@ public class SignUpDialog extends Stage {
                 return;
             }
 
-            // The field listener forces the correct letter prefix; this is
-            // just a safety net in case the text was set programmatically
+            // safety net even though the listener already formats the ID
             boolean isStaff = "Staff".equals(type.getValue());
             String requiredPrefix = isStaff ? "STF" : "ST";
             String id = identity.getText().trim().toUpperCase();
@@ -162,7 +150,6 @@ public class SignUpDialog extends Stage {
                 return;
             }
 
-            // Digits after the prefix are still required
             String digitsAfterPrefix = id.substring(requiredPrefix.length());
             if (!digitsAfterPrefix.matches("\\d+")) {
                 setFeedbackError("Use digits after '" + requiredPrefix
@@ -170,7 +157,6 @@ public class SignUpDialog extends Stage {
                 return;
             }
 
-            // Email must contain @ with text on both sides, and a dot in the domain
             String emailText = email.getText().trim();
             int at = emailText.indexOf('@');
             boolean emailValid = at > 0
@@ -241,10 +227,6 @@ public class SignUpDialog extends Stage {
         setResizable(false);
     }
 
-    /**
-     * Shows a red warning and disables Sign Up when the typed ID
-     * is already registered. Runs one database query.
-     */
     private void checkIdentity() {
         String id = identity.getText().trim();
 
@@ -254,8 +236,6 @@ public class SignUpDialog extends Stage {
             return;
         }
 
-        // The prefix is force-formatted by the field listener, so only the
-        // database duplicate check is needed here
         try {
             boolean exists = dao.identityExists(id);
             if (exists) {
@@ -268,7 +248,7 @@ public class SignUpDialog extends Stage {
                 signUp.setDisable(false);
             }
         } catch (Exception ex) {
-            // Database unreachable: don't block the form, submit re-checks anyway
+            // let them continue, the submit re-checks anyway
             identityStatus.setText("Could not verify ID right now.");
             identityStatus.setStyle("-fx-text-fill: #b42318;");
             signUp.setDisable(false);

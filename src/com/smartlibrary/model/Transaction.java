@@ -5,18 +5,8 @@ import java.time.LocalDate;
 
 /**
  * Model representing a fine payment transaction.
- * 
- * Attributes to include:
- * - transactionId
- * - loanId
- * - amount
- * - paymentDate
- * - paymentMethod (PaymentMethod)
- * 
- * Assigned to: Izhan (Borrow/Return + Fines)
  */
 public class Transaction {
-    // Attributes to include: transactionId, amount, paymentMethod
     private final String transactionId;
     private final String loanId;
     private final double amount;

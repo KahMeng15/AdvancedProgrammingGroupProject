@@ -12,13 +12,6 @@ import java.util.Properties;
 
 /**
  * Singleton connection manager for Oracle JDBC Database Connection.
- * 
- * Configurations:
- * - Oracle JDBC URL (e.g. jdbc:oracle:thin:@localhost:1521:xe or university server)
- * - Username & Password
- * - Configurable via db.properties or default fallback values
- * 
- * Assigned to: KM (Database Lead)
  */
 public class DatabaseConnection {
 
@@ -62,8 +55,7 @@ public class DatabaseConnection {
         try {
             if (connection == null || connection.isClosed()) {
                 Class.forName(DRIVER_CLASS);
-                // Oracle fetches only 10 rows per network round trip by
-                // default; a larger batch means fewer round trips per query
+                // fetch more rows per round trip over the network
                 System.setProperty("oracle.jdbc.defaultRowPrefetch", "100");
                 connection = DriverManager.getConnection(url, username, password);
             }
@@ -188,38 +180,4 @@ public class DatabaseConnection {
         }
     }
 
-    /**
-     * Standalone main method to test connectivity and schema initialization.
-     */
-    public static void main(String[] args) {
-        System.out.println("=== Testing Database Connection ===");
-        boolean connected = testConnection();
-        if (connected) {
-            System.out.println(">> Database Connection SUCCESSFUL!");
-            System.out.println("\n=== Initializing Database Schema ===");
-            initializeDatabase();
-            System.out.println(">> Tables initialized? " + isDatabaseInitialized());
-
-            // Verify sample data
-            try (Connection conn = getConnection();
-                 Statement stmt = conn.createStatement();
-                 ResultSet rs = stmt.executeQuery("SELECT user_id, name, user_type FROM USERS")) {
-                System.out.println("\n--- Existing Users in Database ---");
-                while (rs.next()) {
-                    System.out.printf("  - [%s] %s (%s)%n",
-                            rs.getString("user_id"),
-                            rs.getString("name"),
-                            rs.getString("user_type"));
-                }
-            } catch (SQLException e) {
-                System.err.println("Query test error: " + e.getMessage());
-            }
-
-            closeConnection();
-        } else {
-            System.err.println(">> Database Connection FAILED! Check db.properties settings.");
-        }
-    }
 }
-
-

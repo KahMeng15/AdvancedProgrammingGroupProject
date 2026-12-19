@@ -43,7 +43,6 @@ public class MemberFormDialog extends Stage {
 
         setTitle(isNewMember ? "Register Member" : "Edit Member");
 
-        // Member details
         TextField name = new TextField(
                 isNewMember ? "" : existing.getName()
         );
@@ -56,7 +55,6 @@ public class MemberFormDialog extends Stage {
                 isNewMember ? "" : existing.getContactNumber()
         );
 
-        // Member type
         ComboBox<String> type = new ComboBox<>();
         type.getItems().addAll("Student", "Staff");
 
@@ -68,7 +66,6 @@ public class MemberFormDialog extends Stage {
 
         type.setDisable(!isNewMember);
 
-        // Student ID / Staff ID
         Label identityLabel = new Label();
         TextField identity = new TextField();
 
@@ -86,7 +83,6 @@ public class MemberFormDialog extends Stage {
 
         Label feedback = new Label();
 
-        // Temporary password
         TextField password = new TextField();
         password.setEditable(false);
 
@@ -115,7 +111,7 @@ public class MemberFormDialog extends Stage {
         HBox.setHgrow(password, Priority.ALWAYS);
         password.setMaxWidth(Double.MAX_VALUE);
 
-        // Update identity field label according to member type
+        // the ID label follows the chosen member type
         Runnable updateIdentityField = () -> {
 
             String selectedType = type.getValue();
@@ -135,7 +131,6 @@ public class MemberFormDialog extends Stage {
                 updateIdentityField.run()
         );
 
-        // Form layout - original styling maintained
         GridPane fields = new GridPane();
 
         fields.setHgap(16);
@@ -159,7 +154,6 @@ public class MemberFormDialog extends Stage {
             );
         }
 
-        // Buttons - original UiComponents styling maintained
         Button save = UiComponents.actionButton(
                 isNewMember ? "Register Member" : "Save Changes"
         );
@@ -169,7 +163,6 @@ public class MemberFormDialog extends Stage {
         cancel.getStyleClass().add("secondary-button");
         cancel.setOnAction(event -> close());
 
-        // Save member using MemberDAO
         save.setOnAction(event -> {
 
             if (name.getText().isBlank()
@@ -207,7 +200,7 @@ public class MemberFormDialog extends Stage {
 
                 Member member;
 
-                // Create Student or Staff object
+                
                 if ("Staff".equals(type.getValue())) {
 
                     member = new Staff(
@@ -292,7 +285,6 @@ public class MemberFormDialog extends Stage {
             }
         });
 
-        // Dialog layout - original styling maintained
         VBox content = new VBox(
                 16,
                 fields,

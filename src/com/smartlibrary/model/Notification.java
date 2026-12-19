@@ -4,19 +4,8 @@ import java.time.LocalDate;
 
 /**
  * Model representing an alert / notification for overdue loans.
- * 
- * Attributes to include:
- * - notificationId
- * - userId
- * - loanId
- * - message
- * - notificationDate
- * - isRead
- * 
- * Assigned to: Qaiyyum (Threading + Observer)
  */
 public class Notification {
-    // Attributes to include: notificationId, userId, message, createdAt, isRead
     private final String notificationId;
     private final String userId;
     private final String loanId;

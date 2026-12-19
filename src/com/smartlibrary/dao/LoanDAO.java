@@ -13,15 +13,6 @@ import java.util.Optional;
 
 /**
  * Data Access Object for LOANS table operations via JDBC.
- * 
- * Operations implemented:
- * - Create new loan record (with transactional book status update)
- * - Process return and update return date/status
- * - Query active loans by user
- * - Query overdue loans (where dateReturned IS NULL and dateLoanEnd < CURRENT_DATE)
- * - Count active loans per user and overall system metrics
- * 
- * Assigned to: KM (Database Lead)
  */
 
 public class LoanDAO implements BaseDAO<Loan, String> {
@@ -403,41 +394,4 @@ public class LoanDAO implements BaseDAO<Loan, String> {
         return 0;
     }
 
-    /**
-     * Standalone main test runner.
-     */
-    public static void main(String[] args) {
-        LoanDAO dao = new LoanDAO();
-
-        System.out.println("=== 1. Testing Metrics ===");
-        System.out.println("Active Loans: " + dao.countTotalActiveLoans());
-        System.out.println("Overdue Loans: " + dao.countTotalOverdueLoans());
-
-        System.out.println("\n=== 2. Testing issueLoan (Transactional) ===");
-        Loan testLoan = new Loan(
-            "TEST-LOAN-01",
-            "B001",
-            "U002",
-            "U001",
-            LocalDate.now(),
-            LocalDate.now(),
-            LocalDate.now().plusDays(14),
-            null,
-            LoanStatus.ACTIVE
-        );
-
-        boolean issued = dao.issueLoan(testLoan);
-        System.out.println("Issued test loan: " + issued);
-        System.out.println("Active loans for user U002: " + dao.countActiveLoansByUser("U002"));
-
-        System.out.println("\n=== 3. Testing processReturn ===");
-        boolean returned = dao.processReturn("TEST-LOAN-01", LocalDate.now());
-        System.out.println("Returned test loan: " + returned);
-
-        System.out.println("\n=== 4. Cleaning up test record ===");
-        boolean deleted = dao.delete("TEST-LOAN-01");
-        System.out.println("Deleted test loan: " + deleted);
-
-        DatabaseConnection.closeConnection();
-    }
 }

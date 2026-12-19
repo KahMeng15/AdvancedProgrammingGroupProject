@@ -109,6 +109,7 @@ public class OverdueFinesView extends VBox {
             count.setText("Showing " + filtered.size() + " "
                     + (filtered.size() == 1 ? "overdue loan" : "overdue loans"));
 
+        // cards count only unpaid fines
             int unpaidCount = 0;
             double total = 0.0;
             for (FineRow row : source) {

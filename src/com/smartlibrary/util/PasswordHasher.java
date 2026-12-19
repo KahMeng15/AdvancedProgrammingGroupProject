@@ -11,8 +11,7 @@ import javax.crypto.spec.PBEKeySpec;
  * Hashes passwords with PBKDF2 (javax.crypto, part of the JDK) so the
  * database never stores a readable password.
  *
- * Stored format:  pbkdf2-sha256$iterations$salt$hash   (all Base64 except the tag)
- * 600,000 iterations is the OWASP recommendation for PBKDF2-HmacSHA256.
+ * Stored format:  pbkdf2-sha256$iterations$salt$hash
  */
 public final class PasswordHasher {
 

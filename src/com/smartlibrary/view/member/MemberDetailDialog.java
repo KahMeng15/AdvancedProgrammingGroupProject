@@ -20,12 +20,6 @@ import javafx.stage.Window;
 /**
  * Individual Record Viewer for a Member profile.
  * Displays:
- * - Personal Information: User ID, Name, User Type,
- *   Student/Staff ID, Email, Contact Number
- * - Membership dates (Start Date, End Date)
- * - Loan quota allowance
- *
- * Assigned to: Sarah (Member Module Lead)
  */
 public class MemberDetailDialog extends Stage {
 

@@ -5,24 +5,8 @@ import java.time.LocalDate;
 
 /**
  * Model representing a book borrowing record.
- * 
- * Attributes to include:
- * - loanId
- * - assetNumber (FK to Books)
- * - userId (FK to Members)
- * - staffId (FK to Librarian who issued)
- * - dateCreated
- * - dateLoanStart
- * - dateLoanEnd (Due date: 14 days)
- * - dateReturned
- * - transactionId
- * - status (LoanStatus)
- * 
- * Assigned to: Izhan (Borrow/Return + Fines)
  */
 public class Loan {
-    // Attributes to include: loanId, assetNumber, userId, staffId, dateCreated,
-    // dateLoanStart, dateLoanEnd, dateReturned, transactionId, status
     private final String loanId;
     private final String assetNumber;
     private final String userId;

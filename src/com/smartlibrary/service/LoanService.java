@@ -22,8 +22,10 @@ public class LoanService {
     private final BookDAO bookDAO = new BookDAO();
 
     public void requestBorrow(Member member, String assetNumber) throws LoanException {
-        Book book = bookDAO.findById(assetNumber)
-                .orElseThrow(() -> new LoanException("Book not found: " + assetNumber));
+        Book book = bookDAO.findById(assetNumber).orElse(null);
+        if (book == null) {
+            throw new LoanException("Book not found: " + assetNumber);
+        }
 
         if (book.getStatus() != BookStatus.AVAILABLE) {
             throw new LoanException("This copy is not available right now.");
@@ -71,8 +73,10 @@ public class LoanService {
     }
 
     public void confirmReturn(String loanId, LocalDate returnDate) throws LoanException {
-        Loan loan = loanDAO.findById(loanId)
-                .orElseThrow(() -> new LoanException("Loan not found: " + loanId));
+        Loan loan = loanDAO.findById(loanId).orElse(null);
+        if (loan == null) {
+            throw new LoanException("Loan not found: " + loanId);
+        }
         if (loan.getStatus() == LoanStatus.PENDING) {
             throw new LoanException("This request has not been approved yet.");
         }
@@ -93,8 +97,10 @@ public class LoanService {
     }
 
     private Loan getPendingLoan(String loanId) throws LoanException {
-        Loan loan = loanDAO.findById(loanId)
-                .orElseThrow(() -> new LoanException("Loan not found: " + loanId));
+        Loan loan = loanDAO.findById(loanId).orElse(null);
+        if (loan == null) {
+            throw new LoanException("Loan not found: " + loanId);
+        }
         if (loan.getStatus() != LoanStatus.PENDING) {
             throw new LoanException("This request is no longer pending.");
         }

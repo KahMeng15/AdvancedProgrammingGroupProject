@@ -6,8 +6,6 @@ import java.util.List;
 /**
  * Observer interface in the Observer Pattern.
  * Implemented by UI components that react to overdue alerts.
- * 
- * Assigned to: Qaiyyum (Threading + Observer Lead)
  */
 public interface OverdueObserver {
     /**

@@ -21,9 +21,14 @@ public class OverduePopupAlert extends Stage implements OverdueObserver {
 
     @Override
     public void onOverdueDetected(List<Loan> overdueLoans) {
-        initOwner(javafx.stage.Window.getWindows().stream()
-                .filter(javafx.stage.Window::isShowing)
-                .findFirst().orElse(null));
+        javafx.stage.Window owner = null;
+        for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+            if (w.isShowing()) {
+                owner = w;
+                break;
+            }
+        }
+        initOwner(owner);
         initModality(Modality.APPLICATION_MODAL);
 
         Label heading = new Label(overdueLoans.size()

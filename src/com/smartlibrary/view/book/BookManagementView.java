@@ -156,6 +156,7 @@ public class BookManagementView extends VBox {
         source.clear();
         cachedBooks.forEach(book -> source.add(new BookRow(book)));
 
+        // rebuild category choices from the current books so new categories show up
         String previousCategory = category.getValue();
         category.getItems().clear();
         category.getItems().add(ALL_CATEGORIES);
@@ -188,6 +189,7 @@ public class BookManagementView extends VBox {
             setFeedbackError("Select a book to delete first.");
             return;
         }
+        // a borrowed copy must be returned before it can be deleted
         if (!canDelete(book)) {
             setFeedbackError("Only available or lost copies can be deleted. "
                     + "Borrowed books must be returned first.");

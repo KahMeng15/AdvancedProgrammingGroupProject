@@ -29,6 +29,7 @@ public class FineService {
                 loans.add(loan);
             }
         }
+        // a fine only matters when the loan went past its due date
         if (librarianView) {
             loans = new ArrayList<>(loanDAO.findAll());
             loans.removeIf(loan -> !isFineRelevant(loan));

@@ -82,6 +82,7 @@ public class DashboardStats {
         }
     }
 
+    // one join query instead of loading three tables into Java
     private static List<LoanActivityRow> loadRecentActivity(String userId) {
         String sql = "SELECT l.loan_id, l.status, l.date_created, u.name AS member_name, b.title AS book_title " +
                      "FROM LOANS l " +

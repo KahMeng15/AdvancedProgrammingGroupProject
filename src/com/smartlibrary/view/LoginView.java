@@ -21,13 +21,6 @@ import javafx.stage.Stage;
  * Provides login interface for both Librarians and Members.
  * Authentication is performed against the USERS table via MemberDAO,
  * which auto-detects the user's role (Librarian, Student, or Staff).
- * 
- * Components:
- * - Username / UserID field
- * - Password field
- * - Login button & status label
- * 
- * Assigned to: Sarah (Member & Login Module)
  */
 public class LoginView extends VBox {
     private final TextField usernameField = new TextField();

@@ -66,7 +66,7 @@ public class LibrarianDashboardView extends VBox {
                 activityColumn("Status", "status"));
         getChildren().addAll(cards, quickActions, activityTitle, activity);
 
-        UiBackgroundLoader.load(DashboardStats::loadLibrarianStats, stats -> {
+        UiBackgroundLoader.load(() -> DashboardStats.loadLibrarianStats(), stats -> {
             if (stats == null) {
                 ((Label) booksCard.getChildren().get(1)).setText("—");
                 ((Label) loansCard.getChildren().get(1)).setText("—");

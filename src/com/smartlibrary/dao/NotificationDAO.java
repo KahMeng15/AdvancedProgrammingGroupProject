@@ -10,14 +10,6 @@ import java.util.Optional;
 
 /**
  * Data Access Object for NOTIFICATIONS table via JDBC.
- * 
- * Operations implemented:
- * - Insert overdue alert notifications
- * - Query notifications for member or librarian
- * - Mark notifications as read
- * - Count unread notifications
- * 
- * Assigned to: KM (Database Lead)
  */
 
 public class NotificationDAO implements BaseDAO<Notification, String> {
@@ -217,35 +209,4 @@ public class NotificationDAO implements BaseDAO<Notification, String> {
         }
     }
 
-    /**
-     * Standalone main test runner.
-     */
-    public static void main(String[] args) {
-        NotificationDAO notifDAO = new NotificationDAO();
-
-        System.out.println("=== 1. Testing insert notification ===");
-        Notification testNotif = new Notification(
-            "TEST-NOTIF-01",
-            "U002",
-            null,
-            "Your borrowed book is due tomorrow. Please return it on time.",
-            null,
-            false
-        );
-
-        boolean inserted = notifDAO.insert(testNotif);
-        System.out.println("Inserted notification: " + inserted);
-        System.out.println("Unread count for U002: " + notifDAO.countUnreadByUserId("U002"));
-
-        System.out.println("\n=== 2. Testing markAsRead ===");
-        boolean marked = notifDAO.markAsRead("TEST-NOTIF-01");
-        System.out.println("Marked as read: " + marked);
-        System.out.println("Unread count after reading: " + notifDAO.countUnreadByUserId("U002"));
-
-        System.out.println("\n=== 3. Cleaning up test notification ===");
-        boolean deleted = notifDAO.delete("TEST-NOTIF-01");
-        System.out.println("Deleted test notification: " + deleted);
-
-        DatabaseConnection.closeConnection();
-    }
 }
