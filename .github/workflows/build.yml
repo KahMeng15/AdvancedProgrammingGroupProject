@@ -17,6 +17,7 @@ env:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -42,13 +43,23 @@ jobs:
         shell: bash
         run: |
           curl -fSL -o javafx.zip "https://download2.gluonhq.com/openjfx/${JAVAFX_VERSION}/openjfx-${JAVAFX_VERSION}_${{ matrix.fx_platform }}_bin-sdk.zip"
-          unzip -q javafx.zip -d javafx-tmp
           mkdir -p javafx
-          if [ -d javafx-tmp/*/Contents/Home ]; then
-            mv javafx-tmp/*/Contents/Home javafx/lib
+          # Extract so the module jars end up directly in javafx/lib.
+          # The macOS SDK nests them at <sdk>/Contents/Home/lib; Windows at <sdk>/lib.
+          # Windows runners have no unzip, so use PowerShell Expand-Archive there.
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            pwsh -NoProfile -Command "Expand-Archive -Path javafx.zip -DestinationPath javafx-tmp -Force"
+            mv javafx-tmp/*/* javafx/
           else
-            mv javafx-tmp/* javafx/lib
+            unzip -q javafx.zip -d javafx-tmp
+            if [ -d javafx-tmp/*/Contents/Home ]; then
+              mv javafx-tmp/*/Contents/Home/* javafx/
+            else
+              mv javafx-tmp/*/* javafx/
+            fi
           fi
+          test -f javafx/lib/javafx.controls.jar || { echo "javafx.controls.jar missing from javafx/lib:"; ls -R javafx | head -20; exit 1; }
+          echo "JavaFX SDK ready:"; ls javafx/lib
           rm -rf javafx-tmp javafx.zip
 
       - name: Download dependency jars (ojdbc, ikonli)
