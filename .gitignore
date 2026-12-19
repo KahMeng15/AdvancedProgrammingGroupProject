@@ -2,3 +2,4 @@ resources/db.properties
 bin/
 lib/*
 !lib/README.md
+.ilmu/

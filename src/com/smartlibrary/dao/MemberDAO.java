@@ -236,8 +236,11 @@ public class MemberDAO implements BaseDAO<Member, String> {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, studentId);
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next() && mapMemberRow(rs) instanceof Student) {
-                    return Optional.of((Student) mapMemberRow(rs));
+                if (rs.next()) {
+                    Member member = mapMemberRow(rs);
+                    if (member instanceof Student) {
+                        return Optional.of((Student) member);
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -255,8 +258,11 @@ public class MemberDAO implements BaseDAO<Member, String> {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, staffId);
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next() && mapMemberRow(rs) instanceof Staff) {
-                    return Optional.of((Staff) mapMemberRow(rs));
+                if (rs.next()) {
+                    Member member = mapMemberRow(rs);
+                    if (member instanceof Staff) {
+                        return Optional.of((Staff) member);
+                    }
                 }
             }
         } catch (SQLException e) {

@@ -5,6 +5,7 @@ import com.smartlibrary.model.enums.BookStatus;
 import com.smartlibrary.util.DatabaseConnection;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -235,7 +236,7 @@ public class BookDAO implements BaseDAO<Book, String> {
             null,
             "R-09",
             "S-01",
-            null,
+            LocalDate.now(),
             BookStatus.AVAILABLE
         );
 
