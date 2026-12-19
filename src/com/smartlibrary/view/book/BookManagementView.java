@@ -1,9 +1,9 @@
 package com.smartlibrary.view.book;
 
+import com.smartlibrary.dao.BookDAO;
 import com.smartlibrary.view.UiComponents;
 import com.smartlibrary.model.Book;
 import com.smartlibrary.model.enums.BookStatus;
-import com.smartlibrary.util.DummyData;
 import javafx.geometry.Insets;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
@@ -22,10 +22,23 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
-public class BookManagementView extends VBox implements AutoCloseable {
-    private TableView<BookRow> currentTable;
-    private Runnable refreshBooks = () -> {};
-    private Runnable applyBookFilter = () -> {};
+import java.util.ArrayList;
+import java.util.List;
+
+public class BookManagementView extends VBox {
+    private static final String ALL_CATEGORIES = "All Categories";
+    private static final String ALL_AVAILABILITY = "All Availability";
+
+    private final BookDAO bookDAO = new BookDAO();
+
+    private final TableView<BookRow> table = new TableView<>();
+    private final ObservableList<BookRow> source = FXCollections.observableArrayList();
+    private final FilteredList<BookRow> filtered = new FilteredList<>(source, row -> true);
+    private final ComboBox<String> category = new ComboBox<>();
+    private final ComboBox<String> availability = new ComboBox<>();
+    private final Label paginationText = new Label();
+    private final Label feedback = new Label();
+    private List<Book> cachedBooks = new ArrayList<>();
 
     public BookManagementView(boolean librarian) {
         setPadding(new Insets(28));
@@ -37,22 +50,19 @@ public class BookManagementView extends VBox implements AutoCloseable {
         TextField search = new TextField();
         search.setPromptText("Search by title, author or ISBN");
         HBox.setHgrow(search, Priority.ALWAYS);
-        ComboBox<String> category = new ComboBox<>();
-        category.getItems().addAll("All Categories", "Programming", "Software", "Database");
-        category.setValue("All Categories");
+        category.getItems().add(ALL_CATEGORIES);
+        category.setValue(ALL_CATEGORIES);
         category.setPromptText("Category");
 
-        ComboBox<String> availability = new ComboBox<>();
-        availability.getItems().addAll("All Availability", "Available", "Borrowed", "Lost");
-        availability.setValue("All Availability");
+        availability.getItems().add(ALL_AVAILABILITY);
+        availability.setValue(ALL_AVAILABILITY);
         availability.setPromptText("Availability");
         HBox filters = new HBox(8, search, category, availability);
         filters.getStyleClass().add("filter-bar");
         getChildren().add(filters);
 
-        TableView<BookRow> table = new TableView<>();
-        currentTable = table;
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setItems(filtered);
         table.getColumns().addAll(column("Asset Number", "asset"), column("Title", "title"),
                 column("Author", "author"), column("Category", "category"),
                 column("Status", "status"));
@@ -65,16 +75,8 @@ public class BookManagementView extends VBox implements AutoCloseable {
         VBox.setVgrow(table, Priority.ALWAYS);
         getChildren().add(table);
 
-        Label paginationText = new Label("Showing 4 books");
-        ObservableList<BookRow> source = FXCollections.observableArrayList();
-        FilteredList<BookRow> filtered = new FilteredList<>(source, row -> true);
-        table.setItems(filtered);
-        Runnable refresh = () -> {
-            source.clear();
-            DummyData.books().forEach(book -> source.add(new BookRow(book)));
-        };
-        refreshBooks = refresh;
-        refresh.run();
+        refreshBooks();
+
         Runnable applyFilter = () -> {
             String query = search.getText().trim().toLowerCase();
             String categoryValue = category.getValue();
@@ -83,22 +85,21 @@ public class BookManagementView extends VBox implements AutoCloseable {
                 boolean matchesText = query.isEmpty()
                         || row.getTitle().toLowerCase().contains(query)
                         || row.getAuthor().toLowerCase().contains(query)
-                        || row.getBook().getIsbn().toLowerCase().contains(query)
+                        || row.getIsbn().toLowerCase().contains(query)
                         || row.getAsset().toLowerCase().contains(query);
-                boolean matchesCategory = "All Categories".equals(categoryValue)
+                boolean matchesCategory = ALL_CATEGORIES.equals(categoryValue)
                         || row.getCategory().equalsIgnoreCase(categoryValue);
-                boolean matchesAvailability = "All Availability".equals(availabilityValue)
+                boolean matchesAvailability = ALL_AVAILABILITY.equals(availabilityValue)
                         || row.getStatus().equalsIgnoreCase(availabilityValue);
                 return matchesText && matchesCategory && matchesAvailability;
             });
             paginationText.setText("Showing " + filtered.size() + " "
                     + (filtered.size() == 1 ? "book" : "books"));
         };
-        applyBookFilter = applyFilter;
-        applyFilter.run();
         search.textProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
         category.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
         availability.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
+        applyFilter.run();
 
         Button view = new Button("View Details");
         view.setOnAction(event -> {
@@ -108,12 +109,11 @@ public class BookManagementView extends VBox implements AutoCloseable {
         Button add = UiComponents.actionButton("Add Book");
         Button edit = new Button("Edit Book");
         Button delete = new Button("Delete Book");
-        Label feedback = new Label();
         feedback.getStyleClass().add("muted");
-        add.setOnAction(event -> openBookForm(null, feedback));
+        add.setOnAction(event -> openBookForm(null));
         edit.setOnAction(event -> {
             BookRow selected = table.getSelectionModel().getSelectedItem();
-            if (selected != null) openBookForm(selected.getBook(), feedback);
+            if (selected != null) openBookForm(selected.getBook());
         });
         delete.setOnAction(event -> deleteSelected());
         HBox actions = new HBox(8);
@@ -140,8 +140,33 @@ public class BookManagementView extends VBox implements AutoCloseable {
         return column;
     }
 
+    private void refreshBooks() {
+        feedback.setText("");
+        try {
+            cachedBooks = bookDAO.findAll();
+        } catch (Exception e) {
+            cachedBooks = new ArrayList<>();
+            feedback.setText("Could not load books from the database.");
+        }
+
+        source.clear();
+        cachedBooks.forEach(book -> source.add(new BookRow(book)));
+
+        String previousCategory = category.getValue();
+        category.getItems().clear();
+        category.getItems().add(ALL_CATEGORIES);
+        for (Book book : cachedBooks) {
+            String c = book.getCategory();
+            if (c != null && !c.isBlank() && !category.getItems().contains(c)) {
+                category.getItems().add(c);
+            }
+        }
+        category.setValue(category.getItems().contains(previousCategory)
+                ? previousCategory : ALL_CATEGORIES);
+    }
+
     private Book selectedBook() {
-        BookRow selected = currentTable == null ? null : currentTable.getSelectionModel().getSelectedItem();
+        BookRow selected = table.getSelectionModel().getSelectedItem();
         return selected == null ? null : selected.getBook();
     }
 
@@ -155,7 +180,13 @@ public class BookManagementView extends VBox implements AutoCloseable {
 
     private void deleteSelected() {
         Book book = selectedBook();
+        if (book == null) {
+            setFeedbackError("Select a book to delete first.");
+            return;
+        }
         if (!canDelete(book)) {
+            setFeedbackError("Only available or lost copies can be deleted. "
+                    + "Borrowed books must be returned first.");
             return;
         }
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
@@ -166,40 +197,61 @@ public class BookManagementView extends VBox implements AutoCloseable {
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
         }
-        DummyData.removeBook(book.getAssetNumber());
-        refreshBooks.run();
-        applyBookFilter.run();
-    }
-
-    @Override public void close() {
+        try {
+            if (bookDAO.delete(book.getAssetNumber())) {
+                feedback.setText("Deleted “" + book.getTitle() + "”.");
+                refreshBooks();
+            } else {
+                setFeedbackError("Delete failed — the book may have been removed already.");
+                refreshBooks();
+            }
+        } catch (Exception e) {
+            setFeedbackError("Could not reach the database. Please try again.");
+        }
     }
 
     private void showDetails(Book book) {
-        Window owner = getScene() == null ? null : getScene().getWindow();
-        new BookDetailDialog(owner, book).showAndWait();
+        new BookDetailDialog(owner(), book).showAndWait();
     }
 
-    private void openBookForm(Book existing, Label feedback) {
-        Window owner = getScene() == null ? null : getScene().getWindow();
-        BookFormDialog dialog = new BookFormDialog(owner, existing, (form, book) -> {
-            DummyData.addBook(book);
-            refreshBooks.run();
-            applyBookFilter.run();
-            feedback.setText((existing == null ? "Added" : "Updated") + " "
-                    + book.getTitle() + " in the sample catalog.");
-            form.close();
+    private void openBookForm(Book existing) {
+        BookFormDialog dialog = new BookFormDialog(owner(), existing, (form, book) -> {
+            try {
+                boolean success = existing == null
+                        ? bookDAO.insert(book)
+                        : bookDAO.update(book);
+                if (success) {
+                    feedback.setText((existing == null ? "Added" : "Updated") + " "
+                            + book.getTitle() + ".");
+                    refreshBooks();
+                    form.close();
+                } else {
+                    form.showError(existing == null
+                            ? "Could not save the book — the asset number may already exist."
+                            : "Could not save the book — it may have been changed by someone else.");
+                    refreshBooks();
+                }
+            } catch (Exception e) {
+                form.showError("Could not reach the database. Please try again.");
+            }
         });
         dialog.showAndWait();
     }
 
+    private void setFeedbackError(String message) {
+        feedback.setText(message);
+        feedback.setStyle("-fx-text-fill: #b42318;");
+    }
+
     public static final class BookRow {
         private final Book book;
-        private final String asset, title, author, category, status;
+        private final String asset, title, author, isbn, category, status;
         public BookRow(Book book) {
             this.book = book;
             this.asset = book.getAssetNumber();
             this.title = book.getTitle();
             this.author = book.getAuthor();
+            this.isbn = book.getIsbn();
             this.category = book.getCategory();
             this.status = book.getStatus().name();
         }
@@ -207,6 +259,7 @@ public class BookManagementView extends VBox implements AutoCloseable {
         public String getAsset() { return asset; }
         public String getTitle() { return title; }
         public String getAuthor() { return author; }
+        public String getIsbn() { return isbn; }
         public String getCategory() { return category; }
         public String getStatus() { return status; }
     }

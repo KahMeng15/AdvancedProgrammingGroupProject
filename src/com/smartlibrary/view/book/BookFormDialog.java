@@ -1,5 +1,6 @@
 package com.smartlibrary.view.book;
 
+import com.smartlibrary.dao.BookDAO;
 import com.smartlibrary.model.Book;
 import com.smartlibrary.model.enums.BookStatus;
 import java.time.LocalDate;
@@ -13,7 +14,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import com.smartlibrary.view.UiComponents;
 
-/** Collects and validates input; the management view handles database writes. */
+/** Collects and validates book input; the management view handles database writes. */
 public class BookFormDialog extends Stage {
     private final VBox content;
     private final Label feedback = new Label();
@@ -27,7 +28,17 @@ public class BookFormDialog extends Stage {
         TextField title = new TextField(existing == null ? "" : existing.getTitle());
         TextField author = new TextField(existing == null ? "" : existing.getAuthor());
         TextField isbn = new TextField(existing == null ? "" : existing.getIsbn());
-        TextField category = new TextField(existing == null ? "" : existing.getCategory());
+
+        ComboBox<String> category = new ComboBox<>();        BookDAO bookDAO = new BookDAO();
+        for (Book book : bookDAO.findAll()) {
+            String name = book.getCategory();
+            if (name != null && !name.isBlank() && !category.getItems().contains(name)) {
+                category.getItems().add(name);
+            }
+        }
+        category.setEditable(true);
+        category.setValue(existing == null ? "" : existing.getCategory());
+
         TextField publisher = new TextField(existing == null ? "" : existing.getPublisher());
         TextField rack = new TextField(existing == null ? "" : existing.getRackNumber());
         TextField shelf = new TextField(existing == null ? "" : existing.getShelfNumber());
@@ -46,6 +57,15 @@ public class BookFormDialog extends Stage {
         status.setValue(currentStatus);
         asset.setEditable(existing == null);
         LocalDate added = existing == null ? LocalDate.now() : existing.getDateAdded();
+
+        limitInput(asset, 50);
+        limitInput(title, 200);
+        limitInput(author, 150);
+        limitInput(isbn, 30);
+        limitInput(publisher, 150);
+        limitInput(rack, 50);
+        limitInput(shelf, 50);
+        digitsOnly(publication);
 
         GridPane fields = new GridPane();
         fields.setHgap(16);
@@ -69,18 +89,34 @@ public class BookFormDialog extends Stage {
         cancel.setCancelButton(true);
         cancel.setOnAction(event -> close());
         save.setOnAction(event -> {
-            try {
-                String dateText = publication.getText().trim();
-                LocalDate published = dateText.isEmpty() ? null : LocalDate.parse(dateText);
-                Book book = new Book(asset.getText(), title.getText(), author.getText(), isbn.getText(),
-                        category.getText(), publisher.getText(), published, rack.getText(), shelf.getText(),
-                        added, status.getValue());
-                saveBook.accept(this, book);
-            } catch (java.time.format.DateTimeParseException error) {
-                feedback.setText("Enter the publication date as YYYY-MM-DD.");
-            } catch (IllegalArgumentException error) {
-                feedback.setText(error.getMessage());
+            feedback.setStyle("");
+            feedback.setText("");
+
+            if (asset.getText().isBlank() || title.getText().isBlank()
+                    || author.getText().isBlank() || isbn.getText().isBlank()
+                    || getComboText(category).isBlank()) {
+                showError("Please fill in all required fields.");
+                return;
             }
+
+            if (!isbn.getText().trim().matches("[0-9A-Za-z-]+")) {
+                showError("ISBN may only contain letters, digits and hyphens.");
+                return;
+            }
+
+            String dateText = publication.getText().trim();
+            LocalDate published;
+            try {
+                published = dateText.isEmpty() ? null : LocalDate.parse(dateText);
+            } catch (java.time.format.DateTimeParseException error) {
+                showError("Enter the publication date as YYYY-MM-DD.");
+                return;
+            }
+
+            Book book = new Book(asset.getText(), title.getText(), author.getText(), isbn.getText(),
+                    getComboText(category), publisher.getText(), published, rack.getText(), shelf.getText(),
+                    added, status.getValue());
+            saveBook.accept(this, book);
         });
         feedback.setWrapText(true);
         content = new VBox(12, fields, feedback, UiComponents.dialogActions(save, cancel));
@@ -96,6 +132,21 @@ public class BookFormDialog extends Stage {
         setOnCloseRequest(event -> {
             if (content.isDisabled()) { event.consume(); }
         });
+    }
+
+    private static String getComboText(ComboBox<String> combo) {
+        String value = combo.getValue();
+        return value == null ? "" : value.trim();
+    }
+
+    private static void limitInput(TextField field, int maxLength) {
+        field.setTextFormatter(new TextFormatter<>(change ->
+                change.getControlNewText().length() <= maxLength ? change : null));
+    }
+
+    private static void digitsOnly(TextField field) {
+        field.setTextFormatter(new TextFormatter<>(change ->
+                change.getControlNewText().matches("\\d{0,4}(-\\d{0,2}(-\\d{0,2})?)?") ? change : null));
     }
 
     private void addField(GridPane fields, int row, String text, javafx.scene.Node field) {
@@ -116,5 +167,6 @@ public class BookFormDialog extends Stage {
     void showError(String message) {
         content.setDisable(false);
         feedback.setText(message);
+        feedback.setStyle("-fx-text-fill: #b42318;");
     }
 }
