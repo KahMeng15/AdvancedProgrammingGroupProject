@@ -36,9 +36,6 @@ public class OverdueCheckerService {
         notifier.registerObserver(observer);
     }
 
-    public void removeObserver(OverdueObserver observer) {
-        notifier.removeObserver(observer);
-    }
 
     public void runCheckNow() {
         scheduler.execute(this::checkOverdueTask);
@@ -51,9 +48,6 @@ public class OverdueCheckerService {
                 TimeUnit.HOURS);
     }
 
-    public void stopScheduler() {
-        scheduler.shutdownNow();
-    }
 
     private void checkOverdueTask() {
         try {

@@ -139,18 +139,17 @@ public class BorrowReturnView extends VBox {
 
     private TableView<LoanRow> createTable() {
         TableView<LoanRow> table = new TableView<>();
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.getColumns().add(column("Loan ID", "loanId", 90));
         if (librarian) {
             table.getColumns().add(column("Member Name", "memberName", 170));
         }
-        table.getColumns().addAll(
-                column("Book Title", "bookTitle", 180),
-                column("Request Date", "borrowDate", 110),
-                column("Borrow Date", "loanStart", 110),
-                column("Due Date", "dueDate", 110),
-                column("Return Date", "returnDate", 110),
-                column("Status", "status", 100));
+        table.getColumns().add(column("Book Title", "bookTitle", 180));
+        table.getColumns().add(column("Request Date", "borrowDate", 110));
+        table.getColumns().add(column("Borrow Date", "loanStart", 110));
+        table.getColumns().add(column("Due Date", "dueDate", 110));
+        table.getColumns().add(column("Return Date", "returnDate", 110));
+        table.getColumns().add(column("Status", "status", 100));
         return table;
     }
 

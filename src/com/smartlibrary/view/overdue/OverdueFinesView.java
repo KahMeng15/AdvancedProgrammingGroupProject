@@ -82,7 +82,7 @@ public class OverdueFinesView extends VBox {
         getChildren().add(filters);
 
         TableView<FineRow> table = new TableView<>();
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         javafx.collections.transformation.FilteredList<FineRow> filtered =
                 new javafx.collections.transformation.FilteredList<>(source, row -> true);
         table.setItems(filtered);
@@ -90,8 +90,10 @@ public class OverdueFinesView extends VBox {
         if (librarian) {
             table.getColumns().add(column("Member", "member"));
         }
-        table.getColumns().addAll(column("Book", "book"), column("Days Late", "days"),
-                column("Fine", "fine"), column("Payment", "payment"));
+        table.getColumns().add(column("Book", "book"));
+        table.getColumns().add(column("Days Late", "days"));
+        table.getColumns().add(column("Fine", "fine"));
+        table.getColumns().add(column("Payment", "payment"));
 
         Runnable applyFilter = () -> {
             String query = search.getText().trim().toLowerCase();

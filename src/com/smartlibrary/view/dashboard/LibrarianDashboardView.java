@@ -56,14 +56,13 @@ public class LibrarianDashboardView extends VBox {
         activityTitle.getStyleClass().add("section-title");
 
         TableView<DashboardStats.LoanActivityRow> activity = new TableView<>();
-        activity.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        activity.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         activity.setPlaceholder(new Label("Loading recent activity…"));
         UiComponents.limitTableRows(activity, 4);
-        activity.getColumns().addAll(
-                activityColumn("Activity", "activity"),
-                activityColumn("User / Book", "subject"),
-                activityColumn("Date / Time", "dateTime"),
-                activityColumn("Status", "status"));
+        activity.getColumns().add(activityColumn("Activity", "activity"));
+        activity.getColumns().add(activityColumn("User / Book", "subject"));
+        activity.getColumns().add(activityColumn("Date / Time", "dateTime"));
+        activity.getColumns().add(activityColumn("Status", "status"));
         getChildren().addAll(cards, quickActions, activityTitle, activity);
 
         UiBackgroundLoader.load(() -> DashboardStats.loadLibrarianStats(), stats -> {

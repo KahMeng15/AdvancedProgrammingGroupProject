@@ -83,20 +83,6 @@ public class DatabaseConnection {
         }
     }
 
-    /**
-     * Checks if the database is reachable.
-     *
-     * @return true if connection succeeds, false otherwise
-     */
-    public static boolean testConnection() {
-        try {
-            Connection conn = getConnection();
-            return conn != null && !conn.isClosed();
-        } catch (SQLException e) {
-            System.err.println("[DatabaseConnection] Connection test failed: " + e.getMessage());
-            return false;
-        }
-    }
 
     /**
      * Checks whether the USERS table exists in the current Oracle schema.

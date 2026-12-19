@@ -247,25 +247,6 @@ public class LoanDAO implements BaseDAO<Loan, String> {
         }
     }
 
-    /**
-     * Query all active loans for a specific member.
-     */
-    public List<Loan> findActiveLoansByUserId(String userId) {
-        List<Loan> loans = new ArrayList<>();
-        String sql = "SELECT * FROM LOANS WHERE user_id = ? AND status = 'ACTIVE' ORDER BY date_loan_end ASC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, userId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    loans.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[LoanDAO] findActiveLoansByUserId error: " + e.getMessage());
-        }
-        return loans;
-    }
 
     /**
      * Query all overdue loans (either status is OVERDUE, or ACTIVE with due date in the past).

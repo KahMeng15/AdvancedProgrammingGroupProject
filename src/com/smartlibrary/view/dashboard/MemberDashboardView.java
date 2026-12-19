@@ -28,12 +28,11 @@ public class MemberDashboardView extends VBox {
         Label heading = new Label("Current Loans");
         heading.getStyleClass().add("section-title");
         TableView<DashboardStats.LoanActivityRow> table = new TableView<>();
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.setPlaceholder(new Label("Loading your loans…"));
-        table.getColumns().addAll(
-                loanColumn("Book", "activity"),
-                loanColumn("Due Date", "subject"),
-                loanColumn("Status", "status"));
+        table.getColumns().add(loanColumn("Book", "activity"));
+        table.getColumns().add(loanColumn("Due Date", "subject"));
+        table.getColumns().add(loanColumn("Status", "status"));
 
         getChildren().addAll(cards, heading, table);
 

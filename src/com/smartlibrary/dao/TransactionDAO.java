@@ -117,63 +117,7 @@ public class TransactionDAO implements BaseDAO<Transaction, String> {
 
     // --- Specialized Queries ---
 
-    /**
-     * Query all fine payments recorded for a specific loan.
-     */
-    public List<Transaction> findByLoanId(String loanId) {
-        List<Transaction> list = new ArrayList<>();
-        String sql = "SELECT * FROM TRANSACTIONS WHERE loan_id = ? ORDER BY payment_date DESC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, loanId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[TransactionDAO] findByLoanId error: " + e.getMessage());
-        }
-        return list;
-    }
 
-    /**
-     * Query all fine payments made by a specific user (via JOIN on LOANS).
-     */
-    public List<Transaction> findByUserId(String userId) {
-        List<Transaction> list = new ArrayList<>();
-        String sql = "SELECT t.* FROM TRANSACTIONS t " +
-                     "JOIN LOANS l ON t.loan_id = l.loan_id " +
-                     "WHERE l.user_id = ? ORDER BY t.payment_date DESC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, userId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[TransactionDAO] findByUserId error: " + e.getMessage());
-        }
-        return list;
-    }
 
-    /**
-     * Total amount of fines collected across all transactions.
-     */
-    public double getTotalFinesCollected() {
-        String sql = "SELECT NVL(SUM(amount), 0) FROM TRANSACTIONS";
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                return rs.getDouble(1);
-            }
-        } catch (SQLException e) {
-            System.err.println("[TransactionDAO] getTotalFinesCollected error: " + e.getMessage());
-        }
-        return 0.0;
-    }
 
 }

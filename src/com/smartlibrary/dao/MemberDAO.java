@@ -233,49 +233,7 @@ public class MemberDAO implements BaseDAO<Member, String> {
 
     // --- Specialized Queries ---
 
-    /**
-     * Find a student by student ID (e.g., TP012345).
-     */
-    public Optional<Student> findByStudentId(String studentId) {
-        String sql = "SELECT * FROM USERS WHERE student_id = ? AND user_type = 'STUDENT'";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, studentId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    Member member = mapMemberRow(rs);
-                    if (member instanceof Student) {
-                        return Optional.of((Student) member);
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[MemberDAO] findByStudentId error: " + e.getMessage());
-        }
-        return Optional.empty();
-    }
 
-    /**
-     * Find a staff member by staff ID.
-     */
-    public Optional<Staff> findByStaffId(String staffId) {
-        String sql = "SELECT * FROM USERS WHERE staff_id = ? AND user_type = 'STAFF'";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, staffId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    Member member = mapMemberRow(rs);
-                    if (member instanceof Staff) {
-                        return Optional.of((Staff) member);
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[MemberDAO] findByStaffId error: " + e.getMessage());
-        }
-        return Optional.empty();
-    }
 
     /**
      * Returns true if the given ID is already used as a user ID, student ID, or staff ID.

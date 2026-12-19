@@ -156,65 +156,12 @@ public class BookDAO implements BaseDAO<Book, String> {
         return results;
     }
 
-    /**
-     * Filter books by category.
-     */
-    public List<Book> findByCategory(String category) {
-        List<Book> results = new ArrayList<>();
-        String sql = "SELECT * FROM BOOKS WHERE LOWER(category) = LOWER(?) ORDER BY title ASC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, category);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    results.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[BookDAO] findByCategory error: " + e.getMessage());
-        }
-        return results;
-    }
 
-    /**
-     * Filter books by status (AVAILABLE, BORROWED, RESERVED, LOST).
-     */
-    public List<Book> findByStatus(BookStatus status) {
-        List<Book> results = new ArrayList<>();
-        String sql = "SELECT * FROM BOOKS WHERE status = ? ORDER BY title ASC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, status.name());
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    results.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[BookDAO] findByStatus error: " + e.getMessage());
-        }
-        return results;
-    }
 
     public int countAll() {
         return count("SELECT COUNT(*) FROM BOOKS");
     }
 
-    public int countByStatus(BookStatus status) {
-        String sql = "SELECT COUNT(*) FROM BOOKS WHERE status = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, status.name());
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[BookDAO] countByStatus error: " + e.getMessage());
-        }
-        return 0;
-    }
 
     private int count(String sql) {
         try (Connection conn = DatabaseConnection.getConnection();

@@ -59,16 +59,14 @@ public class MemberManagementView extends VBox {
 
         TableView<MemberRow> table = new TableView<>();
         table.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
         );
 
-        table.getColumns().addAll(
-                column("User ID", "userId"),
-                column("Name", "name"),
-                column("Type", "type"),
-                column("Email", "email"),
-                column("Status", "status")
-        );
+        table.getColumns().add(column("User ID", "userId"));
+        table.getColumns().add(column("Name", "name"));
+        table.getColumns().add(column("Type", "type"));
+        table.getColumns().add(column("Email", "email"));
+        table.getColumns().add(column("Status", "status"));
 
         ObservableList<MemberRow> source =
                 FXCollections.observableArrayList();

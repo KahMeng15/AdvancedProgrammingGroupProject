@@ -61,11 +61,13 @@ public class BookManagementView extends VBox {
         filters.getStyleClass().add("filter-bar");
         getChildren().add(filters);
 
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.setItems(filtered);
-        table.getColumns().addAll(column("Asset Number", "asset"), column("Title", "title"),
-                column("Author", "author"), column("Category", "category"),
-                column("Status", "status"));
+        table.getColumns().add(column("Asset Number", "asset"));
+        table.getColumns().add(column("Title", "title"));
+        table.getColumns().add(column("Author", "author"));
+        table.getColumns().add(column("Category", "category"));
+        table.getColumns().add(column("Status", "status"));
         UiComponents.setTableRows(table, 10);
         table.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2 && table.getSelectionModel().getSelectedItem() != null) {

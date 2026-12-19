@@ -102,6 +102,7 @@ public class NotificationDAO implements BaseDAO<Notification, String> {
         return Optional.empty();
     }
 
+
     @Override
     public List<Notification> findAll() {
         List<Notification> list = new ArrayList<>();
@@ -179,34 +180,6 @@ public class NotificationDAO implements BaseDAO<Notification, String> {
         return 0;
     }
 
-    /**
-     * Marks a specific notification as read.
-     */
-    public boolean markAsRead(String notificationId) {
-        String sql = "UPDATE NOTIFICATIONS SET is_read = 1 WHERE notification_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, notificationId);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("[NotificationDAO] markAsRead error: " + e.getMessage());
-            return false;
-        }
-    }
 
-    /**
-     * Marks all notifications for a specific user as read.
-     */
-    public boolean markAllAsRead(String userId) {
-        String sql = "UPDATE NOTIFICATIONS SET is_read = 1 WHERE user_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, userId);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("[NotificationDAO] markAllAsRead error: " + e.getMessage());
-            return false;
-        }
-    }
 
 }

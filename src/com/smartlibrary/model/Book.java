@@ -55,5 +55,4 @@ public class Book {
     public String getShelfNumber() { return shelfNumber; }
     public LocalDate getDateAdded() { return dateAdded; }
     public BookStatus getStatus() { return status; }
-    public boolean isAvailable() { return status == BookStatus.AVAILABLE; }
 }
