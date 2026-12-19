@@ -1,10 +1,8 @@
 package com.smartlibrary.view.book;
 
-import com.smartlibrary.dao.BookDAO;
-import com.smartlibrary.model.Book;
-import com.smartlibrary.model.enums.BookStatus;
 import java.time.LocalDate;
 import java.util.function.BiConsumer;
+
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -12,6 +10,10 @@ import javafx.scene.layout.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.model.Book;
+import com.smartlibrary.model.enums.BookStatus;
 import com.smartlibrary.view.UiComponents;
 
 /** Collects and validates book input; the management view handles database writes. */

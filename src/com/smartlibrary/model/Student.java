@@ -1,7 +1,8 @@
 package com.smartlibrary.model;
 
-import com.smartlibrary.model.enums.UserType;
 import java.time.LocalDate;
+
+import com.smartlibrary.model.enums.UserType;
 
 /**
  * Student member with student-specific loan limits (e.g., 3 books).

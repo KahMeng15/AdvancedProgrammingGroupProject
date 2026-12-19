@@ -1,8 +1,9 @@
 package com.smartlibrary.model;
 
-import com.smartlibrary.model.enums.BookStatus;
 import java.time.LocalDate;
 import java.util.Objects;
+
+import com.smartlibrary.model.enums.BookStatus;
 
 /** One physical copy, identified by assetNumber. Copies may share an ISBN. */
 public class Book {

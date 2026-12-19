@@ -83,7 +83,6 @@ public class DatabaseConnection {
         }
     }
 
-
     /**
      * Checks whether the USERS table exists in the current Oracle schema.
      */

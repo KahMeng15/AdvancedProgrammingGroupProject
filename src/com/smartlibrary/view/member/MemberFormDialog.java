@@ -1,19 +1,12 @@
 package com.smartlibrary.view.member;
 
-import com.smartlibrary.dao.MemberDAO;
-import com.smartlibrary.model.Member;
-import com.smartlibrary.model.Student;
-import com.smartlibrary.model.Staff;
-import com.smartlibrary.view.UiComponents;
+import java.security.SecureRandom;
+import java.time.LocalDate;
 
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -22,8 +15,11 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import java.security.SecureRandom;
-import java.time.LocalDate;
+import com.smartlibrary.dao.MemberDAO;
+import com.smartlibrary.model.Member;
+import com.smartlibrary.model.Staff;
+import com.smartlibrary.model.Student;
+import com.smartlibrary.view.UiComponents;
 
 public class MemberFormDialog extends Stage {
 
@@ -342,8 +338,8 @@ public class MemberFormDialog extends Stage {
 
         Label label = new Label(labelText);
 
-        if (field instanceof javafx.scene.control.Control) {
-            ((javafx.scene.control.Control) field)
+        if (field instanceof Control) {
+            ((Control) field)
                     .setMaxWidth(Double.MAX_VALUE);
         }
 

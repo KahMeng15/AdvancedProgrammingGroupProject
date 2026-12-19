@@ -1,13 +1,13 @@
 package com.smartlibrary.dao;
 
-import com.smartlibrary.model.Transaction;
-import com.smartlibrary.model.enums.PaymentMethod;
-import com.smartlibrary.util.DatabaseConnection;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.smartlibrary.model.Transaction;
+import com.smartlibrary.model.enums.PaymentMethod;
+import com.smartlibrary.util.DatabaseConnection;
 
 /**
  * Data Access Object for fine payment transactions via JDBC.
@@ -116,8 +116,5 @@ public class TransactionDAO implements BaseDAO<Transaction, String> {
     }
 
     // --- Specialized Queries ---
-
-
-
 
 }

@@ -1,5 +1,10 @@
 package com.smartlibrary.dao;
 
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import com.smartlibrary.model.Librarian;
 import com.smartlibrary.model.Member;
 import com.smartlibrary.model.Person;
@@ -8,11 +13,6 @@ import com.smartlibrary.model.Student;
 import com.smartlibrary.model.enums.UserType;
 import com.smartlibrary.util.DatabaseConnection;
 import com.smartlibrary.util.PasswordHasher;
-
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Data Access Object for USERS & MEMBERS table operations via JDBC.
@@ -232,8 +232,6 @@ public class MemberDAO implements BaseDAO<Member, String> {
     }
 
     // --- Specialized Queries ---
-
-
 
     /**
      * Returns true if the given ID is already used as a user ID, student ID, or staff ID.

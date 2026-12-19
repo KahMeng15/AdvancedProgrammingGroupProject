@@ -1,15 +1,16 @@
 package com.smartlibrary.dao;
 
-import com.smartlibrary.model.Loan;
-import com.smartlibrary.model.enums.BookStatus;
-import com.smartlibrary.model.enums.LoanStatus;
-import com.smartlibrary.util.DatabaseConnection;
-
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.smartlibrary.model.Loan;
+import com.smartlibrary.model.enums.BookStatus;
+import com.smartlibrary.model.enums.LoanStatus;
+import com.smartlibrary.service.OverdueCheckerService;
+import com.smartlibrary.util.DatabaseConnection;
 
 /**
  * Data Access Object for LOANS table operations via JDBC.
@@ -246,7 +247,6 @@ public class LoanDAO implements BaseDAO<Loan, String> {
             }
         }
     }
-
 
     /**
      * Query all overdue loans (either status is OVERDUE, or ACTIVE with due date in the past).

@@ -1,8 +1,5 @@
 package com.smartlibrary.view.dashboard;
 
-import com.smartlibrary.util.SessionContext;
-import com.smartlibrary.view.UiBackgroundLoader;
-import com.smartlibrary.view.UiComponents;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -11,15 +8,19 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+import com.smartlibrary.util.SessionContext;
+import com.smartlibrary.view.UiBackgroundLoader;
+import com.smartlibrary.view.UiComponents;
+
 public class MemberDashboardView extends VBox {
     public MemberDashboardView() {
         setPadding(new Insets(28));
         setSpacing(18);
         getChildren().add(UiComponents.pageHeading("My Dashboard", "Welcome back to Smart Library"));
 
-        javafx.scene.layout.VBox activeCard = UiComponents.card("Active Loans", "…", "");
-        javafx.scene.layout.VBox dueCard = UiComponents.card("Due Soon", "…", "");
-        javafx.scene.layout.VBox fineCard = UiComponents.card("Outstanding Fine", "…", "");
+        VBox activeCard = UiComponents.card("Active Loans", "…", "");
+        VBox dueCard = UiComponents.card("Due Soon", "…", "");
+        VBox fineCard = UiComponents.card("Outstanding Fine", "…", "");
         HBox cards = new HBox(14, activeCard, dueCard, fineCard);
         for (javafx.scene.Node card : cards.getChildren()) {
             HBox.setHgrow(card, javafx.scene.layout.Priority.ALWAYS);

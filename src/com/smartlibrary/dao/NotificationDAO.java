@@ -1,12 +1,12 @@
 package com.smartlibrary.dao;
 
-import com.smartlibrary.model.Notification;
-import com.smartlibrary.util.DatabaseConnection;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.smartlibrary.model.Notification;
+import com.smartlibrary.util.DatabaseConnection;
 
 /**
  * Data Access Object for NOTIFICATIONS table via JDBC.
@@ -102,7 +102,6 @@ public class NotificationDAO implements BaseDAO<Notification, String> {
         return Optional.empty();
     }
 
-
     @Override
     public List<Notification> findAll() {
         List<Notification> list = new ArrayList<>();
@@ -179,7 +178,5 @@ public class NotificationDAO implements BaseDAO<Notification, String> {
         }
         return 0;
     }
-
-
 
 }

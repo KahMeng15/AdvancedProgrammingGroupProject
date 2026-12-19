@@ -1,20 +1,21 @@
 package com.smartlibrary.view.dashboard;
 
-import com.smartlibrary.view.UiBackgroundLoader;
-import com.smartlibrary.view.UiComponents;
-import com.smartlibrary.view.MainLayout;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import javafx.geometry.Insets;
-import javafx.scene.control.Label;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import com.smartlibrary.view.MainLayout;
+import com.smartlibrary.view.UiBackgroundLoader;
+import com.smartlibrary.view.UiComponents;
 
 public class LibrarianDashboardView extends VBox {
     public LibrarianDashboardView() {
@@ -22,10 +23,10 @@ public class LibrarianDashboardView extends VBox {
         setSpacing(18);
         getChildren().add(UiComponents.pageHeading("Dashboard", "Overview of today's library activity"));
 
-        javafx.scene.layout.VBox booksCard = UiComponents.card("Total Books", "…", "");
-        javafx.scene.layout.VBox loansCard = UiComponents.card("Active Loans", "…", "");
-        javafx.scene.layout.VBox overdueCard = UiComponents.card("Overdue Books", "…", "");
-        javafx.scene.layout.VBox membersCard = UiComponents.card("Members", "…", "");
+        VBox booksCard = UiComponents.card("Total Books", "…", "");
+        VBox loansCard = UiComponents.card("Active Loans", "…", "");
+        VBox overdueCard = UiComponents.card("Overdue Books", "…", "");
+        VBox membersCard = UiComponents.card("Members", "…", "");
         HBox cards = new HBox(14, booksCard, loansCard, overdueCard, membersCard);
         for (javafx.scene.Node card : cards.getChildren()) {
             HBox.setHgrow(card, javafx.scene.layout.Priority.ALWAYS);

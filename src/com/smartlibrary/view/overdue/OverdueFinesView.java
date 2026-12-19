@@ -1,29 +1,31 @@
 package com.smartlibrary.view.overdue;
 
-import com.smartlibrary.dao.BookDAO;
-import com.smartlibrary.dao.MemberDAO;
-import com.smartlibrary.model.Book;
-import com.smartlibrary.model.Member;
-import com.smartlibrary.service.FineService;
-import com.smartlibrary.service.FineService.FineRecord;
-import com.smartlibrary.util.SessionContext;
-import com.smartlibrary.view.UiComponents;
+import java.util.HashMap;
+import java.util.Map;
+
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.dao.MemberDAO;
+import com.smartlibrary.model.Book;
+import com.smartlibrary.model.Member;
+import com.smartlibrary.model.Person;
+import com.smartlibrary.service.FineService.FineRecord;
+import com.smartlibrary.service.FineService;
+import com.smartlibrary.service.OverdueCheckerService;
+import com.smartlibrary.util.SessionContext;
+import com.smartlibrary.view.UiComponents;
 
 public class OverdueFinesView extends VBox {
     private static final String ALL_PAYMENTS = "All payments";
@@ -45,9 +47,9 @@ public class OverdueFinesView extends VBox {
         this(true, null);
     }
 
-    public OverdueFinesView(boolean librarian, com.smartlibrary.service.OverdueCheckerService checker) {
+    public OverdueFinesView(boolean librarian, OverdueCheckerService checker) {
         this.librarian = librarian;
-        com.smartlibrary.model.Person user = SessionContext.getCurrentUser();
+        Person user = SessionContext.getCurrentUser();
         this.currentUserId = user == null ? "" : user.getUserId();
 
         setPadding(new Insets(28));
@@ -58,9 +60,9 @@ public class OverdueFinesView extends VBox {
                 : "View your overdue loans and outstanding payments";
         getChildren().add(UiComponents.pageHeading(title, subtitle));
 
-        javafx.scene.layout.VBox overdueCard = UiComponents.card(
+        VBox overdueCard = UiComponents.card(
                 librarian ? "Overdue Loans" : "My Overdue Loans", "0", "");
-        javafx.scene.layout.VBox finesCard = UiComponents.card(
+        VBox finesCard = UiComponents.card(
                 "Outstanding Fines", "RM0.00", "");
         overdueValue = (Label) overdueCard.getChildren().get(1);
         finesValue = (Label) finesCard.getChildren().get(1);
@@ -83,8 +85,8 @@ public class OverdueFinesView extends VBox {
 
         TableView<FineRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        javafx.collections.transformation.FilteredList<FineRow> filtered =
-                new javafx.collections.transformation.FilteredList<>(source, row -> true);
+        FilteredList<FineRow> filtered =
+                new FilteredList<>(source, row -> true);
         table.setItems(filtered);
         table.getColumns().add(column("Loan ID", "loan"));
         if (librarian) {
@@ -157,8 +159,8 @@ public class OverdueFinesView extends VBox {
                     feedback.setText("Running overdue check…");
                     feedback.setStyle("");
                     checker.runCheckNow();
-                    javafx.animation.PauseTransition done = new javafx.animation.PauseTransition(
-                            javafx.util.Duration.seconds(4));
+                    PauseTransition done = new PauseTransition(
+                            Duration.seconds(4));
                     done.setOnFinished(event2 -> applyFilter.run());
                     done.play();
                 });
@@ -171,7 +173,7 @@ public class OverdueFinesView extends VBox {
         pagination.getStyleClass().add("pagination");
         HBox tableFooter = new HBox(10, actions, UiComponents.spacer(), pagination);
         tableFooter.getStyleClass().add("table-footer");
-        tableFooter.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        tableFooter.setAlignment(Pos.CENTER_LEFT);
         getChildren().addAll(tableFooter, feedback);
     }
 

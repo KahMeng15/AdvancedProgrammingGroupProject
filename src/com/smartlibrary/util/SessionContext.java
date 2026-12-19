@@ -20,7 +20,6 @@ public class SessionContext {
         currentUser = user;
     }
 
-
     public static boolean isLibrarian() {
         return currentUser != null && currentUser.getUserType() == UserType.LIBRARIAN;
     }

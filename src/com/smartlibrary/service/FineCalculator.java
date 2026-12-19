@@ -1,9 +1,9 @@
 package com.smartlibrary.service;
 
-import com.smartlibrary.util.AppConstants;
-
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+
+import com.smartlibrary.util.AppConstants;
 
 /**
  * Late fine calculation: days late x RM0.50 per day.

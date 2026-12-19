@@ -1,15 +1,17 @@
 package com.smartlibrary.view.loan;
 
-import com.smartlibrary.view.UiComponents;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import com.smartlibrary.view.UiComponents;
 
 public class ReturnFormDialog extends Stage {
     public ReturnFormDialog(Window owner, LoanRow row, boolean librarian) {
@@ -57,7 +59,7 @@ public class ReturnFormDialog extends Stage {
 
     private void add(GridPane grid, int row, String labelText, javafx.scene.Node field) {
         Label label = new Label(labelText);
-        if (field instanceof javafx.scene.control.Control control) {
+        if (field instanceof Control control) {
             control.setMaxWidth(Double.MAX_VALUE);
         }
         grid.addRow(row, label, field);

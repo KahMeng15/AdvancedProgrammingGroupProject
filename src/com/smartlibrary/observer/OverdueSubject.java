@@ -1,8 +1,8 @@
 package com.smartlibrary.observer;
 
-import com.smartlibrary.model.Loan;
-
 import java.util.List;
+
+import com.smartlibrary.model.Loan;
 
 /**
  * Subject interface in the Observer Pattern: UI components register to

@@ -1,7 +1,8 @@
 package com.smartlibrary.model;
 
-import com.smartlibrary.model.enums.PaymentMethod;
 import java.time.LocalDate;
+
+import com.smartlibrary.model.enums.PaymentMethod;
 
 /**
  * Model representing a fine payment transaction.

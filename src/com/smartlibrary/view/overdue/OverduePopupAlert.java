@@ -1,8 +1,7 @@
 package com.smartlibrary.view.overdue;
 
-import com.smartlibrary.model.Loan;
-import com.smartlibrary.observer.OverdueObserver;
-import com.smartlibrary.view.UiComponents;
+import java.util.List;
+
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -10,8 +9,11 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
-import java.util.List;
+import com.smartlibrary.model.Loan;
+import com.smartlibrary.observer.OverdueObserver;
+import com.smartlibrary.view.UiComponents;
 
 /**
  * Popup shown when the overdue checker reports overdue loans.
@@ -21,8 +23,8 @@ public class OverduePopupAlert extends Stage implements OverdueObserver {
 
     @Override
     public void onOverdueDetected(List<Loan> overdueLoans) {
-        javafx.stage.Window owner = null;
-        for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+        Window owner = null;
+        for (Window w : Window.getWindows()) {
             if (w.isShowing()) {
                 owner = w;
                 break;

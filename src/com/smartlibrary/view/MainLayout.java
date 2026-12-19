@@ -1,5 +1,17 @@
 package com.smartlibrary.view;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+import com.smartlibrary.dao.NotificationDAO;
 import com.smartlibrary.service.OverdueCheckerService;
 import com.smartlibrary.util.SessionContext;
 import com.smartlibrary.view.book.BookManagementView;
@@ -9,22 +21,10 @@ import com.smartlibrary.view.loan.BorrowReturnView;
 import com.smartlibrary.view.member.MemberManagementView;
 import com.smartlibrary.view.overdue.OverdueFinesView;
 import com.smartlibrary.view.overdue.OverduePopupAlert;
-import javafx.geometry.Insets;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import org.kordamp.ikonli.javafx.FontIcon;
+
 import org.kordamp.ikonli.fontawesome5.FontAwesomeRegular;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
-
-import java.util.ArrayList;
-import java.util.List;
-import javafx.stage.Stage;
-import javafx.scene.Scene;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 /**
  * Main application shell / container with navigation sidebar and dynamic content area.
@@ -50,7 +50,7 @@ public class MainLayout extends BorderPane {
     private VBox createHeader() {
         HBox brandBox = new HBox(10,
                 UiComponents.logo(42), new Label("Smart Library"));
-        brandBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        brandBox.setAlignment(Pos.CENTER_LEFT);
         brandBox.setOnMouseClicked(event -> showDashboard());
         brandBox.setStyle("-fx-cursor: hand;");
         Label brand = (Label) brandBox.getChildren().get(1);
@@ -64,7 +64,7 @@ public class MainLayout extends BorderPane {
         String currentUserId = SessionContext.getCurrentUser() == null
                 ? "" : SessionContext.getCurrentUser().getUserId();
         UiBackgroundLoader.load(
-                () -> new com.smartlibrary.dao.NotificationDAO().countUnreadByUserId(currentUserId),
+                () -> new NotificationDAO().countUnreadByUserId(currentUserId),
                 unread -> {
                     if (unread != null && unread > 0) {
                         notifications.setText("Notifications (" + unread + ")");
@@ -72,7 +72,7 @@ public class MainLayout extends BorderPane {
                 });
         HBox headerRow = new HBox(18, brandBox, UiComponents.spacer(),
                 user, notifications);
-        headerRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        headerRow.setAlignment(Pos.CENTER_LEFT);
         VBox header = new VBox(headerRow);
         header.setPadding(new Insets(16, 24, 16, 24));
         header.getStyleClass().add("header");

@@ -1,30 +1,29 @@
 package com.smartlibrary.view.loan;
 
-import com.smartlibrary.dao.BookDAO;
-import com.smartlibrary.dao.MemberDAO;
-import com.smartlibrary.model.Book;
-import com.smartlibrary.model.Member;
-import com.smartlibrary.model.Person;
-import com.smartlibrary.service.LoanService;
-import com.smartlibrary.util.SessionContext;
-import com.smartlibrary.view.UiComponents;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Map;
+import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.dao.MemberDAO;
+import com.smartlibrary.model.Book;
+import com.smartlibrary.model.Member;
+import com.smartlibrary.model.Person;
+import com.smartlibrary.model.enums.LoanStatus;
+import com.smartlibrary.service.LoanService;
+import com.smartlibrary.util.AppConstants;
+import com.smartlibrary.util.SessionContext;
+import com.smartlibrary.view.UiComponents;
 
 public class BorrowFormDialog extends Stage {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM yyyy");
@@ -69,7 +68,7 @@ public class BorrowFormDialog extends Stage {
 
         Person current = SessionContext.getCurrentUser();
         LocalDate due = LocalDate.now().plusDays(
-                com.smartlibrary.util.AppConstants.STANDARD_LOAN_DURATION_DAYS);
+                AppConstants.STANDARD_LOAN_DURATION_DAYS);
         Label start = new Label(LocalDate.now().format(DATE));
         Label dueLabel = new Label(due.format(DATE));
 
@@ -165,7 +164,7 @@ public class BorrowFormDialog extends Stage {
 
     private String nextPendingLoanId(LoanService service) {
         for (com.smartlibrary.model.Loan loan : service.findAllLoans()) {
-            if (loan.getStatus() == com.smartlibrary.model.enums.LoanStatus.PENDING) {
+            if (loan.getStatus() == LoanStatus.PENDING) {
                 return loan.getLoanId();
             }
         }
@@ -174,7 +173,7 @@ public class BorrowFormDialog extends Stage {
 
     private void addField(GridPane grid, int row, String labelText, javafx.scene.Node field) {
         Label label = new Label(labelText);
-        if (field instanceof javafx.scene.control.Control control) {
+        if (field instanceof Control control) {
             control.setMaxWidth(Double.MAX_VALUE);
         }
         grid.addRow(row, label, field);

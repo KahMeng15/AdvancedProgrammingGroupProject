@@ -1,21 +1,21 @@
 
 package com.smartlibrary.view.member;
 
-import com.smartlibrary.model.Member;
-import com.smartlibrary.model.Student;
-import com.smartlibrary.model.Staff;
-import com.smartlibrary.view.UiComponents;
-
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.stage.Stage;
 import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import com.smartlibrary.model.Member;
+import com.smartlibrary.model.Staff;
+import com.smartlibrary.model.Student;
+import com.smartlibrary.view.UiComponents;
 
 /**
  * Individual Record Viewer for a Member profile.

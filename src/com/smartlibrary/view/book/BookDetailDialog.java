@@ -1,16 +1,17 @@
 package com.smartlibrary.view.book;
 
-import com.smartlibrary.model.Book;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.ColumnConstraints;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import com.smartlibrary.model.Book;
 import com.smartlibrary.view.UiComponents;
 
 /** Shows the catalog information for one physical copy. */

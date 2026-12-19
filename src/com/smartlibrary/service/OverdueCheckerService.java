@@ -1,5 +1,13 @@
 package com.smartlibrary.service;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import javafx.application.Platform;
+
 import com.smartlibrary.dao.LoanDAO;
 import com.smartlibrary.dao.NotificationDAO;
 import com.smartlibrary.model.Loan;
@@ -7,13 +15,6 @@ import com.smartlibrary.model.Notification;
 import com.smartlibrary.observer.OverdueNotifier;
 import com.smartlibrary.observer.OverdueObserver;
 import com.smartlibrary.util.AppConstants;
-import javafx.application.Platform;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Background scheduler that scans the database for overdue loans without
@@ -36,7 +37,6 @@ public class OverdueCheckerService {
         notifier.registerObserver(observer);
     }
 
-
     public void runCheckNow() {
         scheduler.execute(this::checkOverdueTask);
     }
@@ -47,7 +47,6 @@ public class OverdueCheckerService {
                 AppConstants.OVERDUE_CHECK_INTERVAL_HOURS,
                 TimeUnit.HOURS);
     }
-
 
     private void checkOverdueTask() {
         try {

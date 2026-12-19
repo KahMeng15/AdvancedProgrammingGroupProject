@@ -1,10 +1,11 @@
 package com.smartlibrary.view.loan;
 
-import com.smartlibrary.model.Loan;
+import java.time.format.DateTimeFormatter;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
-import java.time.format.DateTimeFormatter;
+import com.smartlibrary.model.Loan;
 
 /**
  * Table row for the Borrow & Return screen: one loan joined with the

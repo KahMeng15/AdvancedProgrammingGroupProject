@@ -1,6 +1,8 @@
 package com.smartlibrary.view;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
@@ -10,7 +12,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.Scene;
 
 public final class UiComponents {
     private UiComponents() {}
@@ -108,7 +109,7 @@ public final class UiComponents {
 
     public static HBox dialogActions(Button... buttons) {
         HBox actions = new HBox(8);
-        actions.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+        actions.setAlignment(Pos.CENTER_RIGHT);
         actions.getStyleClass().add("dialog-actions");
         actions.getChildren().addAll(buttons);
         return actions;

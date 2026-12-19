@@ -1,7 +1,8 @@
 package com.smartlibrary.model;
 
-import com.smartlibrary.model.enums.LoanStatus;
 import java.time.LocalDate;
+
+import com.smartlibrary.model.enums.LoanStatus;
 
 /**
  * Model representing a book borrowing record.

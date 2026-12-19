@@ -1,5 +1,7 @@
 package com.smartlibrary.util;
 
+import javafx.util.Duration;
+
 /**
  * Global Constants for Library Business Rules:
  * - Fine Rate per day (RM 0.50)

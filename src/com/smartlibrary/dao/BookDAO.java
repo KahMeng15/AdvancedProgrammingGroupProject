@@ -1,14 +1,14 @@
 package com.smartlibrary.dao;
 
-import com.smartlibrary.model.Book;
-import com.smartlibrary.model.enums.BookStatus;
-import com.smartlibrary.util.DatabaseConnection;
-
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.smartlibrary.model.Book;
+import com.smartlibrary.model.enums.BookStatus;
+import com.smartlibrary.util.DatabaseConnection;
 
 /**
  * Data Access Object for BOOKS table operations via JDBC.
@@ -156,12 +156,9 @@ public class BookDAO implements BaseDAO<Book, String> {
         return results;
     }
 
-
-
     public int countAll() {
         return count("SELECT COUNT(*) FROM BOOKS");
     }
-
 
     private int count(String sql) {
         try (Connection conn = DatabaseConnection.getConnection();

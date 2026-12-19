@@ -1,20 +1,21 @@
 package com.smartlibrary.view;
 
-import com.smartlibrary.dao.MemberDAO;
-import com.smartlibrary.model.Person;
-import com.smartlibrary.util.SessionContext;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
+
+import com.smartlibrary.dao.MemberDAO;
+import com.smartlibrary.model.Person;
+import com.smartlibrary.util.SessionContext;
 
 /**
  * Pure JavaFX Login View.

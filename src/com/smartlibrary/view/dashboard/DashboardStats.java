@@ -1,11 +1,5 @@
 package com.smartlibrary.view.dashboard;
 
-import com.smartlibrary.dao.BookDAO;
-import com.smartlibrary.dao.LoanDAO;
-import com.smartlibrary.dao.MemberDAO;
-import com.smartlibrary.model.Loan;
-import com.smartlibrary.util.DatabaseConnection;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -13,6 +7,16 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+
+import javafx.scene.control.Alert;
+
+import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.dao.LoanDAO;
+import com.smartlibrary.dao.MemberDAO;
+import com.smartlibrary.model.Loan;
+import com.smartlibrary.model.enums.LoanStatus;
+import com.smartlibrary.service.FineService;
+import com.smartlibrary.util.DatabaseConnection;
 
 /**
  * Assembles dashboard numbers with COUNT queries and one JOIN query for
@@ -58,19 +62,19 @@ public class DashboardStats {
             int active = 0;
             int dueSoon = 0;
             for (Loan loan : mine) {
-                if (loan.getStatus() == com.smartlibrary.model.enums.LoanStatus.ACTIVE
-                        || loan.getStatus() == com.smartlibrary.model.enums.LoanStatus.OVERDUE) {
+                if (loan.getStatus() == LoanStatus.ACTIVE
+                        || loan.getStatus() == LoanStatus.OVERDUE) {
                     active++;
                 }
-                if (loan.getStatus() == com.smartlibrary.model.enums.LoanStatus.ACTIVE
+                if (loan.getStatus() == LoanStatus.ACTIVE
                         && loan.getDateLoanEnd() != null
                         && !loan.getDateLoanEnd().isBefore(LocalDate.now())) {
                     dueSoon++;
                 }
             }
             double unpaid = 0.0;
-            for (com.smartlibrary.service.FineService.FineRecord record
-                    : new com.smartlibrary.service.FineService().findFineRecords(userId, false)) {
+            for (FineService.FineRecord record
+                    : new FineService().findFineRecords(userId, false)) {
                 if (!record.isSettled()) {
                     unpaid += Math.max(record.getFine() - record.getPaid(), 0);
                 }

@@ -1,9 +1,9 @@
 package com.smartlibrary.view;
 
-import javafx.concurrent.Task;
-
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import javafx.concurrent.Task;
 
 /**
  * Runs a database read on a background thread (javafx.concurrent.Task)

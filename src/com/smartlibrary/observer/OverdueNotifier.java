@@ -1,9 +1,9 @@
 package com.smartlibrary.observer;
 
-import com.smartlibrary.model.Loan;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import com.smartlibrary.model.Loan;
 
 /**
  * Concrete Subject in the Observer Pattern: keeps the list of registered

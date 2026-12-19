@@ -1,15 +1,16 @@
 package com.smartlibrary.service;
 
-import com.smartlibrary.dao.LoanDAO;
-import com.smartlibrary.dao.TransactionDAO;
-import com.smartlibrary.model.Loan;
-import com.smartlibrary.model.enums.LoanStatus;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.smartlibrary.dao.LoanDAO;
+import com.smartlibrary.dao.TransactionDAO;
+import com.smartlibrary.model.Loan;
+import com.smartlibrary.model.enums.LoanStatus;
+import com.smartlibrary.model.enums.PaymentMethod;
 
 /**
  * Builds fine records from loans: any loan past its due date (or already
@@ -78,8 +79,8 @@ public class FineService {
 
     public boolean recordPayment(String loanId, double amount, String method) {
         String nextId = nextTransactionId();
-        com.smartlibrary.model.enums.PaymentMethod paymentMethod =
-                com.smartlibrary.model.enums.PaymentMethod.valueOf(method);
+        PaymentMethod paymentMethod =
+                PaymentMethod.valueOf(method);
         return transactionDAO.insert(new com.smartlibrary.model.Transaction(
                 nextId, loanId, amount, LocalDate.now(), paymentMethod));
     }

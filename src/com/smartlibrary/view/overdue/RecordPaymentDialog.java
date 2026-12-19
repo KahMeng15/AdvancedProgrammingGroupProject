@@ -1,21 +1,17 @@
 package com.smartlibrary.view.overdue;
 
-import com.smartlibrary.service.FineService;
-import com.smartlibrary.view.UiComponents;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import com.smartlibrary.service.FineService;
+import com.smartlibrary.view.UiComponents;
 
 public class RecordPaymentDialog extends Stage {
     public RecordPaymentDialog(Window owner, String loanId, String member, String fine) {
@@ -90,7 +86,7 @@ public class RecordPaymentDialog extends Stage {
 
     private void add(GridPane grid, int row, String labelText, javafx.scene.Node field) {
         Label label = new Label(labelText);
-        if (field instanceof javafx.scene.control.Control control) {
+        if (field instanceof Control control) {
             control.setMaxWidth(Double.MAX_VALUE);
             GridPane.setHgrow(control, Priority.ALWAYS);
         }

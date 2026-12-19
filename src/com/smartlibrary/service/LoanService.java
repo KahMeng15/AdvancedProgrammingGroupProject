@@ -1,5 +1,9 @@
 package com.smartlibrary.service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 import com.smartlibrary.dao.BookDAO;
 import com.smartlibrary.dao.LoanDAO;
 import com.smartlibrary.model.Book;
@@ -8,10 +12,6 @@ import com.smartlibrary.model.Member;
 import com.smartlibrary.model.enums.BookStatus;
 import com.smartlibrary.model.enums.LoanStatus;
 import com.smartlibrary.util.AppConstants;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Borrow and return business rules: loan limits, book availability,

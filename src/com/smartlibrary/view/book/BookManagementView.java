@@ -1,29 +1,24 @@
 package com.smartlibrary.view.book;
 
-import com.smartlibrary.dao.BookDAO;
-import com.smartlibrary.view.UiComponents;
-import com.smartlibrary.model.Book;
-import com.smartlibrary.model.enums.BookStatus;
-import javafx.geometry.Insets;
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.collections.FXCollections;
-import javafx.collections.transformation.FilteredList;
 import javafx.collections.ObservableList;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.collections.transformation.FilteredList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.model.Book;
+import com.smartlibrary.model.enums.BookStatus;
+import com.smartlibrary.view.UiComponents;
 
 public class BookManagementView extends VBox {
     private static final String ALL_CATEGORIES = "All Categories";
@@ -133,7 +128,7 @@ public class BookManagementView extends VBox {
         pagination.getStyleClass().add("pagination");
         HBox tableFooter = new HBox(10, actions, UiComponents.spacer(), pagination);
         tableFooter.getStyleClass().add("table-footer");
-        tableFooter.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        tableFooter.setAlignment(Pos.CENTER_LEFT);
         getChildren().addAll(tableFooter, feedback);
     }
 

@@ -3,6 +3,7 @@ package com.smartlibrary;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+
 import com.smartlibrary.view.LoginView;
 import com.smartlibrary.view.UiComponents;
 

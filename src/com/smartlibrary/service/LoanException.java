@@ -1,6 +1,5 @@
 package com.smartlibrary.service;
 
-
 public class LoanException extends Exception {
     private static final long serialVersionUID = 1L;
 

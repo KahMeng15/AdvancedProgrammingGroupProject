@@ -1,7 +1,8 @@
 package com.smartlibrary.observer;
 
-import com.smartlibrary.model.Loan;
 import java.util.List;
+
+import com.smartlibrary.model.Loan;
 
 /**
  * Observer interface in the Observer Pattern.

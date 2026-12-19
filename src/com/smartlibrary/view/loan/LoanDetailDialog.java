@@ -1,6 +1,5 @@
 package com.smartlibrary.view.loan;
 
-import com.smartlibrary.view.UiComponents;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -11,6 +10,8 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import com.smartlibrary.view.UiComponents;
 
 public class LoanDetailDialog extends Stage {
     public LoanDetailDialog(Window owner, LoanRow row) {
