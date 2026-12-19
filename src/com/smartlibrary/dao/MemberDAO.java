@@ -7,6 +7,7 @@ import com.smartlibrary.model.Staff;
 import com.smartlibrary.model.Student;
 import com.smartlibrary.model.enums.UserType;
 import com.smartlibrary.util.DatabaseConnection;
+import com.smartlibrary.util.PasswordHasher;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -118,7 +119,7 @@ public class MemberDAO implements BaseDAO<Member, String> {
             stmt.setString(4, member.getEmail());
             stmt.setString(5, member.getContactNumber());
             stmt.setString(6, member.getUsername());
-            stmt.setString(7, member.getPasswordHash());
+            stmt.setString(7, PasswordHasher.hash(member.getPasswordHash()));
             stmt.setDate(8, member.getMembershipStartDate() != null ? Date.valueOf(member.getMembershipStartDate()) : new Date(System.currentTimeMillis()));
             stmt.setDate(9, member.getMembershipEndDate() != null ? Date.valueOf(member.getMembershipEndDate()) : null);
 
@@ -152,7 +153,7 @@ public class MemberDAO implements BaseDAO<Member, String> {
             stmt.setString(2, member.getEmail());
             stmt.setString(3, member.getContactNumber());
             stmt.setString(4, member.getUsername());
-            stmt.setString(5, member.getPasswordHash());
+            stmt.setString(5, PasswordHasher.upgradeIfNeeded(member.getPasswordHash()));
             stmt.setDate(6, member.getMembershipStartDate() != null ? Date.valueOf(member.getMembershipStartDate()) : null);
             stmt.setDate(7, member.getMembershipEndDate() != null ? Date.valueOf(member.getMembershipEndDate()) : null);
 
@@ -272,6 +273,26 @@ public class MemberDAO implements BaseDAO<Member, String> {
     }
 
     /**
+     * Returns true if the given ID is already used as a user ID, student ID, or staff ID.
+     * One query instead of three lookups, used by the sign-up form.
+     */
+    public boolean identityExists(String id) {
+        String sql = "SELECT 1 FROM USERS WHERE user_id = ? OR student_id = ? OR staff_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            for (int i = 1; i <= 3; i++) {
+                stmt.setString(i, id);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("[MemberDAO] identityExists error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Live search members by name, email, student ID, or staff ID.
      */
     public List<Member> search(String keyword) {
@@ -298,23 +319,47 @@ public class MemberDAO implements BaseDAO<Member, String> {
 
     /**
      * Authenticates ANY user (Librarian, Student, or Staff) by username and password.
-     * Returns Optional<Person> which can be stored in SessionContext.
+     * Looks the user up by username, then verifies the password through
+     * PasswordHasher (which also accepts legacy plain-text rows and lets us
+     * upgrade them to hashes). Returns Optional<Person> for SessionContext.
      */
     public Optional<Person> authenticate(String username, String password) {
-        String sql = "SELECT * FROM USERS WHERE username = ? AND password_hash = ?";
+        String sql = "SELECT * FROM USERS WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, username);
-            stmt.setString(2, password);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapPersonRow(rs));
+                    String stored = rs.getString("password_hash");
+                    if (PasswordHasher.matches(password, stored)) {
+                        Person user = mapPersonRow(rs);
+
+                        // One-time upgrade: replace a legacy plain-text
+                        // password with its hash after a successful login
+                        if (!PasswordHasher.isHashed(stored)) {
+                            upgradePasswordHash(username, password);
+                        }
+                        return Optional.of(user);
+                    }
                 }
             }
         } catch (SQLException e) {
             System.err.println("[MemberDAO] authenticate error: " + e.getMessage());
         }
         return Optional.empty();
+    }
+
+    /** Replaces a legacy plain-text password with its hash. */
+    private void upgradePasswordHash(String username, String plainPassword) {
+        String sql = "UPDATE USERS SET password_hash = ? WHERE username = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, PasswordHasher.hash(plainPassword));
+            stmt.setString(2, username);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("[MemberDAO] password upgrade error: " + e.getMessage());
+        }
     }
 
     /**
