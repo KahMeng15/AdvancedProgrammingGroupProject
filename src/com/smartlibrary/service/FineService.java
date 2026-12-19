@@ -22,30 +22,22 @@ public class FineService {
     private final TransactionDAO transactionDAO = new TransactionDAO();
     private final FineCalculator calculator = new FineCalculator();
 
-    public List<FineRecord> findFineRecords(String userId, boolean librarianOnly) {
+    public List<FineRecord> findFineRecords(String userId, boolean librarianView) {
         List<Loan> loans = new ArrayList<>();
-        if (librarianOnly) {
-            loans.addAll(loanDAO.findOverdueLoans());
-        } else {
-            for (Loan loan : loanDAO.findAll()) {
-                if (!loan.getUserId().equals(userId)) {
-                    continue;
-                }
-                if (isFineRelevant(loan)) {
-                    loans.add(loan);
-                }
+        for (Loan loan : loanDAO.findByUserId(userId)) {
+            if (isFineRelevant(loan)) {
+                loans.add(loan);
             }
+        }
+        if (librarianView) {
+            loans = new ArrayList<>(loanDAO.findAll());
+            loans.removeIf(loan -> !isFineRelevant(loan));
         }
 
         Map<String, Double> paidByLoan = new HashMap<>();
-        for (Loan loan : loans) {
-            double paid = 0.0;
-            for (com.smartlibrary.model.Transaction tx : transactionDAO.findByLoanId(loan.getLoanId())) {
-                paid += tx.getAmount();
-            }
-            if (paid > 0) {
-                paidByLoan.put(loan.getLoanId(), paid);
-            }
+        for (com.smartlibrary.model.Transaction tx : transactionDAO.findAll()) {
+            double paid = paidByLoan.getOrDefault(tx.getLoanId(), 0.0);
+            paidByLoan.put(tx.getLoanId(), paid + tx.getAmount());
         }
 
         List<FineRecord> records = new ArrayList<>();

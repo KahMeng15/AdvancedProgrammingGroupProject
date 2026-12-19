@@ -189,6 +189,20 @@ public class MemberDAO implements BaseDAO<Member, String> {
         }
     }
 
+    public int countAll() {
+        String sql = "SELECT COUNT(*) FROM USERS WHERE user_type IN ('STUDENT', 'STAFF')";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("[MemberDAO] countAll error: " + e.getMessage());
+        }
+        return 0;
+    }
+
     @Override
     public Optional<Member> findById(String userId) {
         String sql = "SELECT * FROM USERS WHERE user_id = ? AND user_type IN ('STUDENT', 'STAFF')";

@@ -83,6 +83,9 @@ public class OverdueFinesView extends VBox {
 
         TableView<FineRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        javafx.collections.transformation.FilteredList<FineRow> filtered =
+                new javafx.collections.transformation.FilteredList<>(source, row -> true);
+        table.setItems(filtered);
         table.getColumns().add(column("Loan ID", "loan"));
         if (librarian) {
             table.getColumns().add(column("Member", "member"));
@@ -94,17 +97,15 @@ public class OverdueFinesView extends VBox {
             String query = search.getText().trim().toLowerCase();
             String payment = paymentFilter.getValue();
             source.setAll(loadRows());
-            javafx.collections.transformation.FilteredList<FineRow> filtered =
-                    new javafx.collections.transformation.FilteredList<>(source, row -> {
-                        boolean matchesText = query.isEmpty()
-                                || row.getLoan().toLowerCase().contains(query)
-                                || row.getMember().toLowerCase().contains(query)
-                                || row.getBook().toLowerCase().contains(query);
-                        boolean matchesPayment = ALL_PAYMENTS.equals(payment)
-                                || row.getPayment().equalsIgnoreCase(payment);
-                        return matchesText && matchesPayment;
-                    });
-            table.setItems(filtered);
+            filtered.setPredicate(row -> {
+                boolean matchesText = query.isEmpty()
+                        || row.getLoan().toLowerCase().contains(query)
+                        || row.getMember().toLowerCase().contains(query)
+                        || row.getBook().toLowerCase().contains(query);
+                boolean matchesPayment = ALL_PAYMENTS.equals(payment)
+                        || row.getPayment().equalsIgnoreCase(payment);
+                return matchesText && matchesPayment;
+            });
             count.setText("Showing " + filtered.size() + " "
                     + (filtered.size() == 1 ? "overdue loan" : "overdue loans"));
 
@@ -197,9 +198,9 @@ public class OverdueFinesView extends VBox {
         new RecordPaymentDialog(getScene().getWindow(), selected.getLoan(),
                 selected.getMember(), String.format("RM%.2f", selected.getFineAmount()))
                 .showAndWait();
-        feedback.setText("Payment flow completed for " + selected.getLoan() + ".");
-        feedback.setStyle("");
         refresh.run();
+        feedback.setText("Payment recorded for " + selected.getLoan()
+                + ". The table above is up to date.");
     }
 
     private void setFeedbackError(String message) {

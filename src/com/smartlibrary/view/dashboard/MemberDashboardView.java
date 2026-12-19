@@ -1,7 +1,8 @@
 package com.smartlibrary.view.dashboard;
 
+import com.smartlibrary.util.SessionContext;
+import com.smartlibrary.view.UiBackgroundLoader;
 import com.smartlibrary.view.UiComponents;
-import com.smartlibrary.util.DummyData;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -10,54 +11,58 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-/**
- * Member Portal Dashboard View.
- * Displays member's current active loans, due dates, outstanding fines, and search shortcut.
- * Pure JavaFX implementation.
- * 
- * Assigned to: Qaiyyum (Dashboard Lead)
- */
 public class MemberDashboardView extends VBox {
     public MemberDashboardView() {
         setPadding(new Insets(28));
         setSpacing(18);
         getChildren().add(UiComponents.pageHeading("My Dashboard", "Welcome back to Smart Library"));
-        getChildren().add(new HBox(14,
-                UiComponents.card("Active Loans", "2", ""),
-                UiComponents.card("Due Soon", "1", ""),
-                UiComponents.card("Outstanding Fine", DummyData.memberOutstandingFines(), "")));
-        HBox cards = (HBox) getChildren().get(getChildren().size() - 1);
+
+        javafx.scene.layout.VBox activeCard = UiComponents.card("Active Loans", "…", "");
+        javafx.scene.layout.VBox dueCard = UiComponents.card("Due Soon", "…", "");
+        javafx.scene.layout.VBox fineCard = UiComponents.card("Outstanding Fine", "…", "");
+        HBox cards = new HBox(14, activeCard, dueCard, fineCard);
         for (javafx.scene.Node card : cards.getChildren()) {
             HBox.setHgrow(card, javafx.scene.layout.Priority.ALWAYS);
         }
+
         Label heading = new Label("Current Loans");
         heading.getStyleClass().add("section-title");
-        TableView<LoanRow> table = new TableView<>();
+        TableView<DashboardStats.LoanActivityRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.getColumns().addAll(column("Book", "book"), column("Due Date", "due"),
-                column("Status", "status"));
-        DummyData.memberLoans().forEach(item -> table.getItems().add(new LoanRow(item)));
-        for (int i = table.getItems().size(); i < 5; i++) {
-            table.getItems().add(new LoanRow(new DummyData.LoanPreview("", "", "")));
-        }
-        UiComponents.limitTableRows(table, 5);
-        getChildren().addAll(heading, table);
+        table.setPlaceholder(new Label("Loading your loans…"));
+        table.getColumns().addAll(
+                loanColumn("Book", "activity"),
+                loanColumn("Due Date", "subject"),
+                loanColumn("Status", "status"));
+
+        getChildren().addAll(cards, heading, table);
+
+        String userId = SessionContext.getCurrentUser() == null
+                ? "" : SessionContext.getCurrentUser().getUserId();
+
+        UiBackgroundLoader.load(() -> DashboardStats.loadMemberStats(userId), stats -> {
+            if (stats == null) {
+                ((Label) activeCard.getChildren().get(1)).setText("—");
+                ((Label) dueCard.getChildren().get(1)).setText("—");
+                ((Label) fineCard.getChildren().get(1)).setText("—");
+                table.setPlaceholder(new Label("Could not load your loans from the database."));
+                return;
+            }
+            ((Label) activeCard.getChildren().get(1)).setText(String.valueOf(stats.activeLoans));
+            ((Label) dueCard.getChildren().get(1)).setText(String.valueOf(stats.overdueLoans));
+            ((Label) fineCard.getChildren().get(1)).setText(
+                    String.format("RM%.2f", stats.unpaidFine));
+            for (DashboardStats.LoanActivityRow row : stats.activity) {
+                table.getItems().add(row);
+            }
+            table.setPlaceholder(new Label(stats.activity.isEmpty()
+                    ? "You have no current loans."
+                    : "Loading…"));
+        });
     }
 
-    public static final class LoanRow {
-        private final String book, due, status;
-        public LoanRow(DummyData.LoanPreview item) {
-            this.book = item.getBook();
-            this.due = item.getDueDate();
-            this.status = item.getStatus();
-        }
-        public String getBook() { return book; }
-        public String getDue() { return due; }
-        public String getStatus() { return status; }
-    }
-
-    private TableColumn<LoanRow, String> column(String title, String property) {
-        TableColumn<LoanRow, String> column = new TableColumn<>(title);
+    private TableColumn<DashboardStats.LoanActivityRow, String> loanColumn(String title, String property) {
+        TableColumn<DashboardStats.LoanActivityRow, String> column = new TableColumn<>(title);
         if ("Book".equals(title)) column.setPrefWidth(240);
         column.setCellValueFactory(new PropertyValueFactory<>(property));
         return column;

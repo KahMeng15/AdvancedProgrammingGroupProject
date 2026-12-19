@@ -75,23 +75,24 @@ public class BorrowReturnView extends VBox {
         filters.getStyleClass().add("filter-bar");
 
         TableView<LoanRow> table = createTable();
+        javafx.collections.transformation.FilteredList<LoanRow> filtered =
+                new javafx.collections.transformation.FilteredList<>(source, row -> true);
+        table.setItems(filtered);
         UiComponents.setTableRows(table, 6);
 
         Runnable applyFilter = () -> {
             String query = search.getText().trim().toLowerCase();
             String status = statusFilter.getValue();
             source.setAll(loadRows());
-            javafx.collections.transformation.FilteredList<LoanRow> filtered =
-                    new javafx.collections.transformation.FilteredList<>(source, row -> {
-                        boolean matchesText = query.isEmpty()
-                                || row.getLoanId().toLowerCase().contains(query)
-                                || row.getMemberName().toLowerCase().contains(query)
-                                || row.getBookTitle().toLowerCase().contains(query);
-                        boolean matchesStatus = ALL_STATUSES.equals(status)
-                                || row.getStatus().equalsIgnoreCase(status);
-                        return matchesText && matchesStatus;
-                    });
-            table.setItems(filtered);
+            filtered.setPredicate(row -> {
+                boolean matchesText = query.isEmpty()
+                        || row.getLoanId().toLowerCase().contains(query)
+                        || row.getMemberName().toLowerCase().contains(query)
+                        || row.getBookTitle().toLowerCase().contains(query);
+                boolean matchesStatus = ALL_STATUSES.equals(status)
+                        || row.getStatus().equalsIgnoreCase(status);
+                return matchesText && matchesStatus;
+            });
             count.setText("Showing " + filtered.size() + " "
                     + (filtered.size() == 1 ? "loan record" : "loan records"));
         };

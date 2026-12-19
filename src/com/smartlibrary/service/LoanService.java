@@ -89,13 +89,7 @@ public class LoanService {
     }
 
     public List<Loan> findLoansByUser(String userId) {
-        List<Loan> result = new ArrayList<>();
-        for (Loan loan : loanDAO.findAll()) {
-            if (loan.getUserId().equals(userId)) {
-                result.add(loan);
-            }
-        }
-        return result;
+        return loanDAO.findByUserId(userId);
     }
 
     private Loan getPendingLoan(String loanId) throws LoanException {

@@ -297,6 +297,26 @@ public class LoanDAO implements BaseDAO<Loan, String> {
     }
 
     /**
+     * Query all loans for a specific member, newest first.
+     */
+    public List<Loan> findByUserId(String userId) {
+        List<Loan> loans = new ArrayList<>();
+        String sql = "SELECT * FROM LOANS WHERE user_id = ? ORDER BY date_created DESC";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, userId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    loans.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[LoanDAO] findByUserId error: " + e.getMessage());
+        }
+        return loans;
+    }
+
+    /**
      * Counts active loans for a given user (used to enforce loan limits).
      */
     public int countActiveLoansByUser(String userId) {

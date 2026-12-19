@@ -203,6 +203,39 @@ public class BookDAO implements BaseDAO<Book, String> {
         return results;
     }
 
+    public int countAll() {
+        return count("SELECT COUNT(*) FROM BOOKS");
+    }
+
+    public int countByStatus(BookStatus status) {
+        String sql = "SELECT COUNT(*) FROM BOOKS WHERE status = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, status.name());
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[BookDAO] countByStatus error: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    private int count(String sql) {
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("[BookDAO] count error: " + e.getMessage());
+        }
+        return 0;
+    }
+
     /**
      * Standalone main method to test BookDAO operations against Oracle DB.
      */
