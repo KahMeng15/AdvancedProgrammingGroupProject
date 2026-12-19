@@ -72,7 +72,9 @@ public class LibrarianDashboardView extends VBox {
                 ((Label) loansCard.getChildren().get(1)).setText("—");
                 ((Label) overdueCard.getChildren().get(1)).setText("—");
                 ((Label) membersCard.getChildren().get(1)).setText("—");
-                activity.setPlaceholder(new Label("Could not load activity from the database."));
+                Label loadError = new Label("Could not load activity from the database.");
+                loadError.setStyle("-fx-text-fill: #b42318;");
+                activity.setPlaceholder(loadError);
                 return;
             }
             ((Label) booksCard.getChildren().get(1)).setText(String.valueOf(stats.totalBooks));

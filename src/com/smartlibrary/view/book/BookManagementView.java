@@ -150,7 +150,7 @@ public class BookManagementView extends VBox {
             cachedBooks = bookDAO.findAll();
         } catch (Exception e) {
             cachedBooks = new ArrayList<>();
-            feedback.setText("Could not load books from the database.");
+            setFeedbackError("Could not load books from the database.");
         }
 
         source.clear();

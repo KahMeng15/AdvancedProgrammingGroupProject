@@ -42,10 +42,10 @@ public class OverdueFinesView extends VBox {
     private final Label feedback = new Label();
 
     public OverdueFinesView() {
-        this(true);
+        this(true, null);
     }
 
-    public OverdueFinesView(boolean librarian) {
+    public OverdueFinesView(boolean librarian, com.smartlibrary.service.OverdueCheckerService checker) {
         this.librarian = librarian;
         com.smartlibrary.model.Person user = SessionContext.getCurrentUser();
         this.currentUserId = user == null ? "" : user.getUserId();
@@ -148,6 +148,19 @@ public class OverdueFinesView extends VBox {
             Button recordPayment = UiComponents.actionButton("Record Payment");
             recordPayment.setOnAction(event -> recordPayment(table, applyFilter));
             actions.getChildren().add(recordPayment);
+            if (checker != null) {
+                Button runCheck = new Button("Run Overdue Check");
+                runCheck.setOnAction(event -> {
+                    feedback.setText("Running overdue check…");
+                    feedback.setStyle("");
+                    checker.runCheckNow();
+                    javafx.animation.PauseTransition done = new javafx.animation.PauseTransition(
+                            javafx.util.Duration.seconds(4));
+                    done.setOnFinished(event2 -> applyFilter.run());
+                    done.play();
+                });
+                actions.getChildren().add(runCheck);
+            }
         }
 
         feedback.getStyleClass().add("muted");

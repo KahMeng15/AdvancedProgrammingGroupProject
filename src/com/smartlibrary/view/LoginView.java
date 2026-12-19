@@ -96,27 +96,41 @@ public class LoginView extends VBox {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
-            feedback.setText("Please enter your username and password.");
+            setFeedbackError("Please enter your username and password.");
             return;
         }
 
         feedback.setText("Signing in...");
+        feedback.setStyle("");
 
-        Person user = memberDAO.authenticate(username, password).orElse(null);
+        Person user;
+        try {
+            user = memberDAO.authenticate(username, password).orElse(null);
+        } catch (Exception e) {
+            setFeedbackError("Internal error: could not reach the library database. "
+                    + "Please check your connection and try again.");
+            return;
+        }
 
         if (user == null) {
-            feedback.setText("Invalid username or password.");
+            setFeedbackError("Invalid username or password.");
             passwordField.clear();
             return;
         }
 
         SessionContext.setCurrentUser(user);
         feedback.setText("");
+        feedback.setStyle("");
 
         Stage stage = (Stage) getScene().getWindow();
         stage.setTitle("Smart Library - Dashboard (" + user.getName() + ")");
         Scene scene = new Scene(new MainLayout(), 1100, 700);
         UiComponents.applyStylesheet(scene);
         stage.setScene(scene);
+    }
+
+    private void setFeedbackError(String message) {
+        feedback.setText(message);
+        feedback.setStyle("-fx-text-fill: #b42318;");
     }
 }

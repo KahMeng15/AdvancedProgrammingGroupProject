@@ -356,11 +356,12 @@ public class MemberDAO implements BaseDAO<Member, String> {
                         return Optional.of(user);
                     }
                 }
+                return Optional.empty();
             }
         } catch (SQLException e) {
             System.err.println("[MemberDAO] authenticate error: " + e.getMessage());
+            throw new IllegalStateException("Database unavailable", e);
         }
-        return Optional.empty();
     }
 
     /** Replaces a legacy plain-text password with its hash. */

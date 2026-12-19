@@ -45,7 +45,9 @@ public class MemberDashboardView extends VBox {
                 ((Label) activeCard.getChildren().get(1)).setText("—");
                 ((Label) dueCard.getChildren().get(1)).setText("—");
                 ((Label) fineCard.getChildren().get(1)).setText("—");
-                table.setPlaceholder(new Label("Could not load your loans from the database."));
+                Label loadError = new Label("Could not load your loans from the database.");
+                loadError.setStyle("-fx-text-fill: #b42318;");
+                table.setPlaceholder(loadError);
                 return;
             }
             ((Label) activeCard.getChildren().get(1)).setText(String.valueOf(stats.activeLoans));

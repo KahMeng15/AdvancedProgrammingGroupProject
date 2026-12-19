@@ -1,5 +1,6 @@
 package com.smartlibrary.view;
 
+import com.smartlibrary.service.OverdueCheckerService;
 import com.smartlibrary.util.SessionContext;
 import com.smartlibrary.view.book.BookManagementView;
 import com.smartlibrary.view.dashboard.LibrarianDashboardView;
@@ -7,6 +8,7 @@ import com.smartlibrary.view.dashboard.MemberDashboardView;
 import com.smartlibrary.view.loan.BorrowReturnView;
 import com.smartlibrary.view.member.MemberManagementView;
 import com.smartlibrary.view.overdue.OverdueFinesView;
+import com.smartlibrary.view.overdue.OverduePopupAlert;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -33,6 +35,7 @@ import javafx.scene.Scene;
 public class MainLayout extends BorderPane {
     private final boolean librarian;
     private final List<Button> navigationButtons = new ArrayList<>();
+    private final OverdueCheckerService overdueChecker = new OverdueCheckerService();
 
     public MainLayout() {
         librarian = SessionContext.isLibrarian();
@@ -40,6 +43,10 @@ public class MainLayout extends BorderPane {
         setTop(createHeader());
         setLeft(createSidebar());
         showDashboard();
+        if (librarian) {
+            overdueChecker.registerObserver(new OverduePopupAlert());
+            overdueChecker.startScheduler();
+        }
     }
 
     private VBox createHeader() {
@@ -56,6 +63,15 @@ public class MainLayout extends BorderPane {
         Button notifications = navButton("Notifications",
                 new FontIcon(FontAwesomeRegular.BELL));
         notifications.setOnAction(event -> new NotificationDialog(getScene().getWindow()).showAndWait());
+        String currentUserId = SessionContext.getCurrentUser() == null
+                ? "" : SessionContext.getCurrentUser().getUserId();
+        UiBackgroundLoader.load(
+                () -> new com.smartlibrary.dao.NotificationDAO().countUnreadByUserId(currentUserId),
+                unread -> {
+                    if (unread != null && unread > 0) {
+                        notifications.setText("Notifications (" + unread + ")");
+                    }
+                });
         HBox headerRow = new HBox(18, brandBox, UiComponents.spacer(),
                 user, notifications);
         headerRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -145,7 +161,7 @@ public class MainLayout extends BorderPane {
 
     public void showOverdue() {
         activateNavigation(librarian ? 4 : 3);
-        setCenter(new OverdueFinesView(librarian));
+        setCenter(new OverdueFinesView(librarian, overdueChecker));
     }
 
     private void activateNavigation(int index) {
