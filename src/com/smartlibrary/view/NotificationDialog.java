@@ -6,9 +6,12 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import org.kordamp.ikonli.javafx.FontIcon;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 
 public class NotificationDialog extends Stage {
     public NotificationDialog(Window owner) {
@@ -22,9 +25,12 @@ public class NotificationDialog extends Stage {
         DummyData.activities().stream()
                 .filter(item -> "Alert".equals(item.getStatus()))
                 .forEach(item -> {
-                    Label notification = new Label("⚠ " + item.getAction()
+                    Label text = new Label(item.getAction()
                             + "\n   " + item.getSubject() + " · " + item.getDateTime());
-                    notification.setWrapText(true);
+                    text.setWrapText(true);
+                    FontIcon warningIcon = new FontIcon(FontAwesomeSolid.EXCLAMATION_TRIANGLE);
+                    warningIcon.getStyleClass().add("icon-warning");
+                    HBox notification = new HBox(8, warningIcon, text);
                     notification.getStyleClass().add("notification-item");
                     notifications.getChildren().add(notification);
                 });

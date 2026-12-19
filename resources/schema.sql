@@ -112,8 +112,8 @@ INSERT INTO USERS (user_id, name, user_type, email, contact_number, username, pa
 VALUES ('U001', 'Admin Librarian', 'LIBRARIAN', 'admin@example.edu.my', '012-3456789', 'admin', 'password123', 'LIB001');
 
 -- Sample Student Member
-INSERT INTO USERS (user_id, name, user_type, email, contact_number, membership_start_date, membership_end_date, student_id)
-VALUES ('U002', 'John Doe', 'STUDENT', 'johndoe@example.edu.my', '013-456789', SYSDATE, ADD_MONTHS(SYSDATE, 12), 'TP012345');
+INSERT INTO USERS (user_id, name, user_type, email, contact_number, username, password_hash, membership_start_date, membership_end_date, student_id)
+VALUES ('U002', 'John Doe', 'STUDENT', 'johndoe@example.edu.my', '013-456789', 'TP012345', 'password123', SYSDATE, ADD_MONTHS(SYSDATE, 12), 'TP012345');
 
 -- Sample Books
 INSERT INTO BOOKS (asset_number, title, author, isbn, category, publisher, rack_number, shelf_number, status)

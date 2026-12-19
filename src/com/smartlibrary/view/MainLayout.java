@@ -15,6 +15,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import org.kordamp.ikonli.javafx.FontIcon;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeRegular;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
+
 import java.util.ArrayList;
 import java.util.List;
 import javafx.stage.Stage;
@@ -49,7 +53,8 @@ public class MainLayout extends BorderPane {
         Label user = new Label(SessionContext.getCurrentUser() == null
                 ? "Hi, Guest" : "Hi, " + SessionContext.getCurrentUser().getName());
         user.getStyleClass().add("header-user");
-        Button notifications = new Button("🔔  Notifications");
+        Button notifications = navButton("Notifications",
+                new FontIcon(FontAwesomeRegular.BELL));
         notifications.setOnAction(event -> new NotificationDialog(getScene().getWindow()).showAndWait());
         HBox headerRow = new HBox(18, brandBox, UiComponents.spacer(),
                 user, notifications);
@@ -61,26 +66,28 @@ public class MainLayout extends BorderPane {
     }
 
     private VBox createSidebar() {
-        Button dashboard = nav("📊  Dashboard", event -> showDashboard());
-        Button books = nav(librarian ? "📚  Books" : "🔎  Search Books",
+        Button dashboard = nav("Dashboard", new FontIcon(FontAwesomeSolid.CHART_BAR), event -> showDashboard());
+        Button books = nav(librarian ? "Books" : "Search Books",
+                new FontIcon(librarian
+                        ? (org.kordamp.ikonli.Ikon) FontAwesomeSolid.BOOK
+                        : (org.kordamp.ikonli.Ikon) FontAwesomeSolid.SEARCH),
                 event -> showBooks());
         VBox links = new VBox(2, dashboard, books);
         if (librarian) {
             links.getChildren().addAll(
-                    nav("👥  Members", event -> showMembers()),
-                    nav("🔄  Borrow & Return", event -> showLoans()),
-                    nav("⏰  Overdue & Fines", event -> showOverdue()));
+                    nav("Members", new FontIcon(FontAwesomeSolid.USERS), event -> showMembers()),
+                    nav("Borrow & Return", new FontIcon(FontAwesomeSolid.EXCHANGE_ALT), event -> showLoans()),
+                    nav("Overdue & Fines", new FontIcon(FontAwesomeSolid.CLOCK), event -> showOverdue()));
         } else {
             links.getChildren().addAll(
-                    nav("📖  My Loans", event -> showLoans()),
-                    nav("💳  My Fines", event -> showOverdue()));
+                    nav("My Loans", new FontIcon(FontAwesomeSolid.BOOK_READER), event -> showLoans()),
+                    nav("My Fines", new FontIcon(FontAwesomeSolid.CREDIT_CARD), event -> showOverdue()));
         }
         Button active = navigationButtons.get(0);
         active.getStyleClass().add("active");
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
-        Button logout = new Button("↪  Log out");
-        logout.setMaxWidth(Double.MAX_VALUE);
+        Button logout = navButton("Log out", new FontIcon(FontAwesomeSolid.SIGN_OUT_ALT));
         logout.getStyleClass().add("logout-button");
         logout.setOnAction(event -> logout());
         VBox sidebar = new VBox(24, links, spacer, logout);
@@ -98,10 +105,8 @@ public class MainLayout extends BorderPane {
         stage.setScene(scene);
     }
 
-    private Button nav(String text, javafx.event.EventHandler<javafx.event.ActionEvent> action) {
-        Button button = new Button(text);
-        button.setMaxWidth(Double.MAX_VALUE);
-        button.setOnAction(action);
+    private Button nav(String text, FontIcon icon, javafx.event.EventHandler<javafx.event.ActionEvent> action) {
+        Button button = navButton(text, icon);
         button.setOnAction(event -> {
             navigationButtons.forEach(item -> item.getStyleClass().remove("active"));
             button.getStyleClass().add("active");
@@ -109,6 +114,12 @@ public class MainLayout extends BorderPane {
         });
         navigationButtons.add(button);
         button.getStyleClass().add("nav-button");
+        return button;
+    }
+
+    private Button navButton(String text, FontIcon icon) {
+        Button button = new Button(text, icon);
+        button.setMaxWidth(Double.MAX_VALUE);
         return button;
     }
 

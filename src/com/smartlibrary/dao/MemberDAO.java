@@ -38,15 +38,30 @@ public class MemberDAO implements BaseDAO<Member, String> {
 
         Date startDate = rs.getDate("membership_start_date");
         Date endDate = rs.getDate("membership_end_date");
+        String userId = rs.getString("user_id");
+        String username = rs.getString("username");
+        String passwordHash = rs.getString("password_hash");
+
+        // Use student/staff ID as the login username when none is set
+        if (username == null || username.trim().isEmpty()) {
+            String identityId = userType == UserType.STAFF
+                    ? rs.getString("staff_id")
+                    : rs.getString("student_id");
+            username = (identityId != null && !identityId.trim().isEmpty())
+                    ? identityId : userId;
+        }
+        if (passwordHash == null || passwordHash.trim().isEmpty()) {
+            passwordHash = "password123";
+        }
 
         if (userType == UserType.STAFF) {
             return new Staff(
-                rs.getString("user_id"),
+                userId,
                 rs.getString("name"),
                 rs.getString("email"),
                 rs.getString("contact_number"),
-                rs.getString("username"),
-                rs.getString("password_hash"),
+                username,
+                passwordHash,
                 startDate != null ? startDate.toLocalDate() : null,
                 endDate != null ? endDate.toLocalDate() : null,
                 rs.getString("staff_id")
@@ -54,12 +69,12 @@ public class MemberDAO implements BaseDAO<Member, String> {
         } else {
             // Default to Student for member queries
             return new Student(
-                rs.getString("user_id"),
+                userId,
                 rs.getString("name"),
                 rs.getString("email"),
                 rs.getString("contact_number"),
-                rs.getString("username"),
-                rs.getString("password_hash"),
+                username,
+                passwordHash,
                 startDate != null ? startDate.toLocalDate() : null,
                 endDate != null ? endDate.toLocalDate() : null,
                 rs.getString("student_id")
@@ -198,7 +213,11 @@ public class MemberDAO implements BaseDAO<Member, String> {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                members.add(mapMemberRow(rs));
+                try {
+                    members.add(mapMemberRow(rs));
+                } catch (RuntimeException e) {
+                    System.err.println("[MemberDAO] Skipping invalid member row: " + e.getMessage());
+                }
             }
         } catch (SQLException e) {
             System.err.println("[MemberDAO] findAll error: " + e.getMessage());

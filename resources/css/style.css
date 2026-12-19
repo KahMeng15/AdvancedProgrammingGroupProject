@@ -33,6 +33,26 @@
     -fx-text-fill: #b42318;
 }
 
+.login-screen .divider-line {
+    -fx-background-color: #d9d9de;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+
+.login-screen .divider-label {
+    -fx-text-fill: #86868b;
+    -fx-font-size: 12px;
+}
+
+.login-screen .signup-prompt {
+    -fx-text-fill: #86868b;
+    -fx-font-size: 12px;
+}
+
+.login-screen .secondary-button {
+    -fx-font-weight: bold;
+}
+
 .header {
     -fx-background-color: #ffffff;
     -fx-border-color: transparent transparent #e5e5e7 transparent;
@@ -95,7 +115,7 @@
     -fx-background-color: #f5f6f8;
     -fx-text-fill: #1d1d1f;
     -fx-font-weight: normal;
-    -fx-border-color: transparent transparent transparent #2f70df;
+    -fx-border-color: transparent transparent transparent #1d1d1f;
     -fx-border-width: 0 0 0 3px;
 }
 
