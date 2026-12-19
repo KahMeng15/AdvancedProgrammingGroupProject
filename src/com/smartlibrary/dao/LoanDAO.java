@@ -146,8 +146,13 @@ public class LoanDAO implements BaseDAO<Loan, String> {
 
     /**
      * Issues a new loan and atomically marks the book as BORROWED within a transaction.
+     * If the loan row already exists (a PENDING request being approved), it is
+     * updated instead of inserted.
      */
     public boolean issueLoan(Loan loan) {
+        String updateLoanSql = "UPDATE LOANS SET staff_id = ?, date_created = ?, " +
+                               "date_loan_start = ?, date_loan_end = ?, status = ? " +
+                               "WHERE loan_id = ?";
         String insertLoanSql = "INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, " +
                                "date_loan_start, date_loan_end, status) " +
                                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -156,19 +161,30 @@ public class LoanDAO implements BaseDAO<Loan, String> {
         Connection conn = null;
         try {
             conn = DatabaseConnection.getConnection();
-            conn.setAutoCommit(false); // Begin transaction
+            conn.setAutoCommit(false);
 
-            // 1. Insert Loan
-            try (PreparedStatement stmtLoan = conn.prepareStatement(insertLoanSql)) {
-                stmtLoan.setString(1, loan.getLoanId());
-                stmtLoan.setString(2, loan.getAssetNumber());
-                stmtLoan.setString(3, loan.getUserId());
-                stmtLoan.setString(4, loan.getStaffId());
-                stmtLoan.setDate(5, loan.getDateCreated() != null ? Date.valueOf(loan.getDateCreated()) : new Date(System.currentTimeMillis()));
-                stmtLoan.setDate(6, Date.valueOf(loan.getDateLoanStart()));
-                stmtLoan.setDate(7, Date.valueOf(loan.getDateLoanEnd()));
-                stmtLoan.setString(8, LoanStatus.ACTIVE.name());
-                stmtLoan.executeUpdate();
+            // 1. Update the existing row (approve flow) or insert a new one
+            try (PreparedStatement stmtLoan = conn.prepareStatement(updateLoanSql)) {
+                stmtLoan.setString(1, loan.getStaffId());
+                stmtLoan.setDate(2, loan.getDateCreated() != null ? Date.valueOf(loan.getDateCreated()) : new Date(System.currentTimeMillis()));
+                stmtLoan.setDate(3, Date.valueOf(loan.getDateLoanStart()));
+                stmtLoan.setDate(4, Date.valueOf(loan.getDateLoanEnd()));
+                stmtLoan.setString(5, LoanStatus.ACTIVE.name());
+                stmtLoan.setString(6, loan.getLoanId());
+                int updated = stmtLoan.executeUpdate();
+                if (updated == 0) {
+                    try (PreparedStatement stmtInsert = conn.prepareStatement(insertLoanSql)) {
+                        stmtInsert.setString(1, loan.getLoanId());
+                        stmtInsert.setString(2, loan.getAssetNumber());
+                        stmtInsert.setString(3, loan.getUserId());
+                        stmtInsert.setString(4, loan.getStaffId());
+                        stmtInsert.setDate(5, loan.getDateCreated() != null ? Date.valueOf(loan.getDateCreated()) : new Date(System.currentTimeMillis()));
+                        stmtInsert.setDate(6, Date.valueOf(loan.getDateLoanStart()));
+                        stmtInsert.setDate(7, Date.valueOf(loan.getDateLoanEnd()));
+                        stmtInsert.setString(8, LoanStatus.ACTIVE.name());
+                        stmtInsert.executeUpdate();
+                    }
+                }
             }
 
             // 2. Mark Book as BORROWED
@@ -178,7 +194,7 @@ public class LoanDAO implements BaseDAO<Loan, String> {
                 stmtBook.executeUpdate();
             }
 
-            conn.commit(); // Commit transaction
+            conn.commit();
             return true;
         } catch (SQLException e) {
             System.err.println("[LoanDAO] issueLoan error, rolling back: " + e.getMessage());
@@ -347,6 +363,24 @@ public class LoanDAO implements BaseDAO<Loan, String> {
             System.err.println("[LoanDAO] updateOverdueStatuses error: " + e.getMessage());
             return 0;
         }
+    }
+
+    /**
+     * Highest numeric loan number in use (rows are L-0001, L-0002, ...).
+     * One lightweight query for generating the next loan ID.
+     */
+    public int findMaxLoanNumber() {
+        String sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(loan_id, 3))), 0) FROM LOANS WHERE loan_id LIKE 'L-%'";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("[LoanDAO] findMaxLoanNumber error: " + e.getMessage());
+        }
+        return 0;
     }
 
     /**

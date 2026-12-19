@@ -62,8 +62,10 @@ public class DatabaseConnection {
         try {
             if (connection == null || connection.isClosed()) {
                 Class.forName(DRIVER_CLASS);
+                // Oracle fetches only 10 rows per network round trip by
+                // default; a larger batch means fewer round trips per query
+                System.setProperty("oracle.jdbc.defaultRowPrefetch", "100");
                 connection = DriverManager.getConnection(url, username, password);
-                System.out.println("[DatabaseConnection] Connection established successfully.");
             }
         } catch (ClassNotFoundException e) {
             throw new SQLException("Oracle JDBC Driver not found. Ensure ojdbc.jar is inside the lib/ folder.", e);

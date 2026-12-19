@@ -1,38 +1,33 @@
 package com.smartlibrary.view.loan;
 
-import com.smartlibrary.util.DummyData;
 import com.smartlibrary.view.UiComponents;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
 public class ReturnFormDialog extends Stage {
-    public ReturnFormDialog(Window owner, DummyData.LoanRecord record) {
-        this(owner, record, true);
-    }
-
-    public ReturnFormDialog(Window owner, DummyData.LoanRecord record, boolean librarian) {
+    public ReturnFormDialog(Window owner, LoanRow row, boolean librarian) {
         initOwner(owner);
         initModality(Modality.WINDOW_MODAL);
-        setTitle(librarian ? "Return book" : "Return request");
+        setTitle(librarian ? "Confirm return" : "Return request");
 
-        Label loanId = new Label(record.getLoanId());
-        Label member = new Label(record.getMemberName());
-        Label book = new Label(record.getBookTitle());
-        Label due = new Label(record.getDueDate());
+        Label loanId = new Label(row.getLoanId());
+        Label member = new Label(row.getMemberName());
+        Label book = new Label(row.getBookTitle());
+        Label due = new Label(row.getDueDate());
         Label fine = new Label("Overdue fine calculated after return verification");
-        if ("Overdue".equals(record.getStatus())) {
-            fine.setText("Estimated fine: " + DummyData.returnFine());
+        if ("Overdue".equalsIgnoreCase(row.getStatus())) {
+            fine.setText("This loan is overdue — fine will apply at RM0.50 per day.");
         } else {
             fine.setText("Fine: RM0.00 if returned on time");
         }
+
         GridPane fields = new GridPane();
         fields.setHgap(16);
         fields.setVgap(10);
@@ -49,10 +44,7 @@ public class ReturnFormDialog extends Stage {
         Button cancel = new Button("Cancel");
         cancel.getStyleClass().add("secondary-button");
         cancel.setOnAction(event -> close());
-        confirm.setOnAction(event -> {
-            DummyData.returnLoan(record.getLoanId(), "23 Nov 2026");
-            close();
-        });
+        confirm.setOnAction(event -> close());
 
         VBox content = new VBox(16, fields, feedback, UiComponents.dialogActions(confirm, cancel));
         content.getStyleClass().add("dialog-content");

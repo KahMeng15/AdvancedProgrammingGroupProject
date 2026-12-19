@@ -119,9 +119,13 @@ public class BookManagementView extends VBox {
         HBox actions = new HBox(8);
         actions.getStyleClass().add("table-actions");
         if (librarian) {
-            actions.getChildren().addAll(add, view, edit, delete);
+            Button issueLoan = UiComponents.actionButton("Issue Loan");
+            issueLoan.setOnAction(event -> issueSelectedLoan());
+            actions.getChildren().addAll(add, view, edit, delete, issueLoan);
         } else {
-            actions.getChildren().add(view);
+            Button requestBorrow = UiComponents.actionButton("Request Borrow");
+            requestBorrow.setOnAction(event -> requestSelectedBorrow());
+            actions.getChildren().addAll(view, requestBorrow);
         }
         HBox pagination = new HBox(10, paginationText);
         pagination.getStyleClass().add("pagination");
@@ -212,6 +216,35 @@ public class BookManagementView extends VBox {
 
     private void showDetails(Book book) {
         new BookDetailDialog(owner(), book).showAndWait();
+    }
+
+    private void requestSelectedBorrow() {
+        BookRow selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            setFeedbackError("Select a book to request first.");
+            return;
+        }
+        if (!"AVAILABLE".equals(selected.getStatus())) {
+            setFeedbackError("“" + selected.getTitle() + "” is not available right now.");
+            return;
+        }
+        new com.smartlibrary.view.loan.BorrowFormDialog(
+                owner(), false, selected.getAsset()).showAndWait();
+    }
+
+    private void issueSelectedLoan() {
+        BookRow selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            setFeedbackError("Select a book to issue first.");
+            return;
+        }
+        if (!"AVAILABLE".equals(selected.getStatus())) {
+            setFeedbackError("“" + selected.getTitle() + "” is not available right now.");
+            return;
+        }
+        new com.smartlibrary.view.loan.BorrowFormDialog(
+                owner(), true, selected.getAsset()).showAndWait();
+        refreshBooks();
     }
 
     private void openBookForm(Book existing) {

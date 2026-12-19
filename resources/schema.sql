@@ -70,14 +70,14 @@ CREATE TABLE LOANS (
     user_id           VARCHAR2(50) NOT NULL,
     staff_id          VARCHAR2(50) NOT NULL,
     date_created      DATE DEFAULT SYSDATE,
-    date_loan_start   DATE NOT NULL,
-    date_loan_end     DATE NOT NULL,
+    date_loan_start   DATE,
+    date_loan_end     DATE,
     date_returned     DATE,
     status            VARCHAR2(20) DEFAULT 'ACTIVE',
     CONSTRAINT fk_loan_book    FOREIGN KEY (asset_number) REFERENCES BOOKS(asset_number),
     CONSTRAINT fk_loan_user    FOREIGN KEY (user_id) REFERENCES USERS(user_id),
     CONSTRAINT fk_loan_staff   FOREIGN KEY (staff_id) REFERENCES USERS(user_id),
-    CONSTRAINT chk_loan_status CHECK (status IN ('ACTIVE', 'RETURNED', 'OVERDUE'))
+    CONSTRAINT chk_loan_status CHECK (status IN ('PENDING', 'ACTIVE', 'RETURNED', 'OVERDUE'))
 );
 
 -- Table: TRANSACTIONS (Late Fine Payments)
