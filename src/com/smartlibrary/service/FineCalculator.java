@@ -1,14 +1,25 @@
 package com.smartlibrary.service;
 
+import com.smartlibrary.util.AppConstants;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
 /**
- * Service to calculate late return fines.
- * Formula: days late × RM 0.50
- * 
- * Assigned to: Izhan (Borrow/Return + Fines)
+ * Late fine calculation: days late x RM0.50 per day.
  */
 public class FineCalculator {
-    // Methods to define:
-    // public double calculateFine(LocalDate dueDate, LocalDate returnDate);
-    // public long calculateDaysLate(LocalDate dueDate, LocalDate returnDate);
-}
 
+    public long calculateDaysLate(LocalDate dueDate, LocalDate returnDate) {
+        if (dueDate == null) {
+            return 0;
+        }
+        LocalDate effective = returnDate == null ? LocalDate.now() : returnDate;
+        long days = ChronoUnit.DAYS.between(dueDate, effective);
+        return Math.max(days, 0);
+    }
+
+    public double calculateFine(LocalDate dueDate, LocalDate returnDate) {
+        return calculateDaysLate(dueDate, returnDate) * AppConstants.FINE_RATE_PER_DAY;
+    }
+}

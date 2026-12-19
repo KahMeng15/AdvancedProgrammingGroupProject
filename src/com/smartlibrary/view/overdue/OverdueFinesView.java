@@ -1,39 +1,45 @@
 package com.smartlibrary.view.overdue;
 
+import com.smartlibrary.dao.BookDAO;
+import com.smartlibrary.dao.MemberDAO;
+import com.smartlibrary.model.Book;
+import com.smartlibrary.model.Member;
+import com.smartlibrary.service.FineService;
+import com.smartlibrary.service.FineService.FineRecord;
+import com.smartlibrary.util.SessionContext;
 import com.smartlibrary.view.UiComponents;
-import com.smartlibrary.util.DummyData;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.stage.Window;
-import javafx.collections.FXCollections;
-import javafx.collections.transformation.FilteredList;
-import javafx.collections.ObservableList;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ComboBox;
 
-/**
- * Overdue & Fines Management View.
- * Displays list of all overdue books, days overdue, fine amounts (days × RM0.50),
- * and fine payment settlement actions.
- * Pure JavaFX implementation.
- * 
- * Assigned to: Qaiyyum (Threading + Observer + Overdue Screen Lead)
- */
+import java.util.HashMap;
+import java.util.Map;
+
 public class OverdueFinesView extends VBox {
-    private Runnable refreshOverdues = () -> {};
-    private Runnable applyOverdueFilter = () -> {};
+    private static final String ALL_PAYMENTS = "All payments";
 
-    // Members only see their own overdue loans; librarians see everyone
+    private final FineService fineService = new FineService();
+    private final MemberDAO memberDAO = new MemberDAO();
+    private final BookDAO bookDAO = new BookDAO();
     private final boolean librarian;
     private final String currentUserId;
-    private final String currentUserName;
+
+    private final ObservableList<FineRow> source = FXCollections.observableArrayList();
+    private final ComboBox<String> paymentFilter = new ComboBox<>();
+    private final Label overdueValue;
+    private final Label finesValue;
+    private final Label count = new Label();
+    private final Label feedback = new Label();
 
     public OverdueFinesView() {
         this(true);
@@ -41,9 +47,8 @@ public class OverdueFinesView extends VBox {
 
     public OverdueFinesView(boolean librarian) {
         this.librarian = librarian;
-        com.smartlibrary.model.Person user = com.smartlibrary.util.SessionContext.getCurrentUser();
+        com.smartlibrary.model.Person user = SessionContext.getCurrentUser();
         this.currentUserId = user == null ? "" : user.getUserId();
-        this.currentUserName = user == null ? "" : user.getName();
 
         setPadding(new Insets(28));
         setSpacing(14);
@@ -52,16 +57,13 @@ public class OverdueFinesView extends VBox {
                 ? "Review overdue loans and outstanding payments"
                 : "View your overdue loans and outstanding payments";
         getChildren().add(UiComponents.pageHeading(title, subtitle));
+
         javafx.scene.layout.VBox overdueCard = UiComponents.card(
-                librarian ? "Overdue Loans" : "My Overdue Loans",
-                "0", "");
+                librarian ? "Overdue Loans" : "My Overdue Loans", "0", "");
         javafx.scene.layout.VBox finesCard = UiComponents.card(
                 "Outstanding Fines", "RM0.00", "");
-        // Grab the value labels so the cards can be updated with real counts
-        javafx.scene.control.Label overdueValue =
-                (javafx.scene.control.Label) overdueCard.getChildren().get(1);
-        javafx.scene.control.Label finesValue =
-                (javafx.scene.control.Label) finesCard.getChildren().get(1);
+        overdueValue = (Label) overdueCard.getChildren().get(1);
+        finesValue = (Label) finesCard.getChildren().get(1);
         HBox cards = new HBox(10, overdueCard, finesCard);
         for (javafx.scene.Node card : cards.getChildren()) {
             if (card instanceof javafx.scene.layout.Region) {
@@ -69,135 +71,156 @@ public class OverdueFinesView extends VBox {
             }
         }
         getChildren().add(cards);
+
         TextField search = new TextField();
         search.setPromptText("Search by loan ID, member or book");
         HBox.setHgrow(search, Priority.ALWAYS);
-        ComboBox<String> paymentFilter = new ComboBox<>();
-        paymentFilter.getItems().addAll("All payments", "Unpaid", "Paid");
-        paymentFilter.setValue("All payments");
+        paymentFilter.getItems().addAll(ALL_PAYMENTS, "Unpaid", "Paid");
+        paymentFilter.setValue(librarian ? "Unpaid" : ALL_PAYMENTS);
         HBox filters = new HBox(10, search, paymentFilter);
         filters.getStyleClass().add("filter-bar");
         getChildren().add(filters);
-        TableView<Row> table = new TableView<>();
+
+        TableView<FineRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.getColumns().addAll(column("Loan ID", "loan"), column("Member", "member"),
-                column("Book", "book"), column("Days Late", "days"), column("Fine", "fine"),
-                column("Payment", "payment"));
-        Label paginationText = new Label("Showing 0 overdue loans");
-        ObservableList<Row> source = FXCollections.observableArrayList();
-        FilteredList<Row> filtered = new FilteredList<>(source, row -> true);
-        table.setItems(filtered);
-        refreshOverdues = () -> {
-            source.clear();
-            for (DummyData.Overdue item : DummyData.overdueLoans()) {
-                // Members: only show rows belonging to the logged-in user.
-                // DummyData rows carry only the member name, so match on it
-                // until this screen is wired to the database (user IDs).
-                if (!librarian && !currentUserName.equals(item.getMember())) {
-                    continue;
-                }
-                source.add(new Row(item));
-            }
+        table.getColumns().add(column("Loan ID", "loan"));
+        if (librarian) {
+            table.getColumns().add(column("Member", "member"));
+        }
+        table.getColumns().addAll(column("Book", "book"), column("Days Late", "days"),
+                column("Fine", "fine"), column("Payment", "payment"));
 
-            // Update stat cards from the actual rows shown
-            overdueValue.setText(String.valueOf(source.size()));
-
-            double total = 0.0;
-            for (Row row : source) {
-                // Fines only count while unpaid
-                if (!"Paid".equalsIgnoreCase(row.getPayment())) {
-                    total += parseFine(row.getFine());
-                }
-            }
-            finesValue.setText(String.format("RM%.2f", total));
-        };
-        refreshOverdues.run();
-        applyOverdueFilter = () -> {
+        Runnable applyFilter = () -> {
             String query = search.getText().trim().toLowerCase();
             String payment = paymentFilter.getValue();
-            filtered.setPredicate(row -> {
-                boolean matchesText = query.isEmpty()
-                        || row.getLoan().toLowerCase().contains(query)
-                        || row.getMember().toLowerCase().contains(query)
-                        || row.getBook().toLowerCase().contains(query);
-                boolean matchesPayment = "All payments".equals(payment)
-                        || row.getPayment().equalsIgnoreCase(payment);
-                return matchesText && matchesPayment;
-            });
-            paginationText.setText("Showing " + filtered.size() + " "
+            source.setAll(loadRows());
+            javafx.collections.transformation.FilteredList<FineRow> filtered =
+                    new javafx.collections.transformation.FilteredList<>(source, row -> {
+                        boolean matchesText = query.isEmpty()
+                                || row.getLoan().toLowerCase().contains(query)
+                                || row.getMember().toLowerCase().contains(query)
+                                || row.getBook().toLowerCase().contains(query);
+                        boolean matchesPayment = ALL_PAYMENTS.equals(payment)
+                                || row.getPayment().equalsIgnoreCase(payment);
+                        return matchesText && matchesPayment;
+                    });
+            table.setItems(filtered);
+            count.setText("Showing " + filtered.size() + " "
                     + (filtered.size() == 1 ? "overdue loan" : "overdue loans"));
+
+            int unpaidCount = 0;
+            double total = 0.0;
+            for (FineRow row : source) {
+                if ("Unpaid".equals(row.getPayment())) {
+                    unpaidCount++;
+                    total += row.getFineAmount();
+                }
+            }
+            overdueValue.setText(String.valueOf(unpaidCount));
+            finesValue.setText(String.format("RM%.2f", total));
         };
-        applyOverdueFilter.run();
-        search.textProperty().addListener((observable, oldValue, newValue) ->
-                applyOverdueFilter.run());
-        paymentFilter.valueProperty().addListener((observable, oldValue, newValue) ->
-                applyOverdueFilter.run());
+
+        applyFilter.run();
+        search.textProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
+        paymentFilter.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
+
         UiComponents.setTableRows(table, 6);
         VBox.setVgrow(table, Priority.ALWAYS);
         getChildren().add(table);
+
         Button details = new Button("View Details");
         details.setOnAction(event -> {
-            Row selected = table.getSelectionModel().getSelectedItem();
-            if (selected == null) return;
-            Window owner = getScene() == null ? null : getScene().getWindow();
-            new OverdueDetailDialog(owner, selected.getLoan(), selected.getMember(),
-                    selected.getBook(), selected.getDays(), selected.getFine(),
-                    selected.getPayment()).showAndWait();
+            FineRow selected = table.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                new OverdueDetailDialog(getScene().getWindow(), selected.getLoan(),
+                        selected.getMember(), selected.getBook(), selected.getDays(),
+                        String.format("RM%.2f", selected.getFineAmount()),
+                        selected.getPayment()).showAndWait();
+            }
         });
-        HBox actions = new HBox(8, details);
+        Button refresh = new Button("Refresh");
+        refresh.setOnAction(event -> applyFilter.run());
+        HBox actions = new HBox(8, details, refresh);
+        actions.getStyleClass().add("table-actions");
+
         if (librarian) {
             Button recordPayment = UiComponents.actionButton("Record Payment");
-            recordPayment.setOnAction(event -> {
-                Row selected = table.getSelectionModel().getSelectedItem();
-                if (selected == null) return;
-                Window owner = getScene() == null ? null : getScene().getWindow();
-                new RecordPaymentDialog(owner, selected.getLoan(), selected.getMember(),
-                        selected.getFine()).showAndWait();
-                refreshOverdues.run();
-                applyOverdueFilter.run();
-            });
+            recordPayment.setOnAction(event -> recordPayment(table, applyFilter));
             actions.getChildren().add(recordPayment);
         }
-        actions.getStyleClass().add("table-actions");
-        HBox pagination = new HBox(10, paginationText);
+
+        feedback.getStyleClass().add("muted");
+        HBox pagination = new HBox(10, count);
         pagination.getStyleClass().add("pagination");
         HBox tableFooter = new HBox(10, actions, UiComponents.spacer(), pagination);
         tableFooter.getStyleClass().add("table-footer");
         tableFooter.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        getChildren().add(tableFooter);
+        getChildren().addAll(tableFooter, feedback);
     }
 
-    private TableColumn<Row, String> column(String title, String property) {
-        TableColumn<Row, String> column = new TableColumn<>(title);
+    private TableColumn<FineRow, String> column(String title, String property) {
+        TableColumn<FineRow, String> column = new TableColumn<>(title);
         if ("Member".equals(title) || "Book".equals(title)) column.setPrefWidth(190);
         column.setCellValueFactory(new PropertyValueFactory<>(property));
         return column;
     }
 
-    // Parses a fine string like "RM4.00" into 4.0
-    private double parseFine(String fine) {
-        try {
-            return Double.parseDouble(fine.replace("RM", "").trim());
-        } catch (NumberFormatException e) {
-            return 0.0;
+    private java.util.List<FineRow> loadRows() {
+        Map<String, String> memberNames = new HashMap<>();
+        for (Member member : memberDAO.findAll()) {
+            memberNames.put(member.getUserId(), member.getName());
         }
+        Map<String, String> bookTitles = new HashMap<>();
+        for (Book book : bookDAO.findAll()) {
+            bookTitles.put(book.getAssetNumber(), book.getTitle());
+        }
+
+        java.util.List<FineRow> rows = new java.util.ArrayList<>();
+        for (FineRecord record : fineService.findFineRecords(currentUserId, librarian)) {
+            String memberName = memberNames.getOrDefault(record.getUserId(), record.getUserId());
+            String bookTitle = bookTitles.getOrDefault(record.getAssetNumber(), record.getAssetNumber());
+            rows.add(new FineRow(record, memberName, bookTitle));
+        }
+        return rows;
     }
 
-    public static final class Row {
-        private final String loan, member, book, days, fine, payment;
-        public Row(DummyData.Overdue item) {
-            this.loan = item.getLoanId();
-            this.member = item.getMember();
-            this.book = item.getBook();
-            this.days = item.getDaysLate();
-            this.fine = item.getFine();
-            this.payment = item.getPaymentStatus();
+    private void recordPayment(TableView<FineRow> table, Runnable refresh) {
+        FineRow selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            setFeedbackError("Select a fine to record its payment.");
+            return;
         }
-        public String getLoan() { return loan; }
+        if ("Paid".equals(selected.getPayment())) {
+            setFeedbackError("This fine is already fully paid.");
+            return;
+        }
+        new RecordPaymentDialog(getScene().getWindow(), selected.getLoan(),
+                selected.getMember(), String.format("RM%.2f", selected.getFineAmount()))
+                .showAndWait();
+        feedback.setText("Payment flow completed for " + selected.getLoan() + ".");
+        feedback.setStyle("");
+        refresh.run();
+    }
+
+    private void setFeedbackError(String message) {
+        feedback.setText(message);
+        feedback.setStyle("-fx-text-fill: #b42318;");
+    }
+
+    public static final class FineRow {
+        private final FineRecord record;
+        private final String member, book;
+        public FineRow(FineRecord record, String member, String book) {
+            this.record = record;
+            this.member = member;
+            this.book = book;
+        }
+        public String getLoan() { return record.getLoanId(); }
         public String getMember() { return member; }
         public String getBook() { return book; }
-        public String getDays() { return days; }
-        public String getFine() { return fine; }
-        public String getPayment() { return payment; }
+        public String getDays() { return String.valueOf(record.getDaysLate()); }
+        public String getFine() { return String.format("RM%.2f", record.getFine()); }
+        public double getFineAmount() { return record.getFine(); }
+        public String getPayment() { return record.isSettled() ? "Paid" : "Unpaid"; }
     }
 }
