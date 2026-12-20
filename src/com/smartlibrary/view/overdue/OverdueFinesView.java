@@ -198,20 +198,9 @@ public class OverdueFinesView extends VBox {
     }
 
     private java.util.List<FineRow> loadRows() {
-        Map<String, String> memberNames = new HashMap<>();
-        for (Member member : memberDAO.findAll()) {
-            memberNames.put(member.getUserId(), member.getName());
-        }
-        Map<String, String> bookTitles = new HashMap<>();
-        for (Book book : bookDAO.findAll()) {
-            bookTitles.put(book.getAssetNumber(), book.getTitle());
-        }
-
         java.util.List<FineRow> rows = new java.util.ArrayList<>();
         for (FineRecord record : fineService.findFineRecords(currentUserId, librarian)) {
-            String memberName = memberNames.getOrDefault(record.getUserId(), record.getUserId());
-            String bookTitle = bookTitles.getOrDefault(record.getAssetNumber(), record.getAssetNumber());
-            rows.add(new FineRow(record, memberName, bookTitle));
+            rows.add(new FineRow(record, record.getMemberName(), record.getBookTitle()));
         }
         return rows;
     }

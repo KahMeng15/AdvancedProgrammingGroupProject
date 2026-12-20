@@ -447,6 +447,52 @@ public class LoanDAO implements BaseDAO<Loan, String> {
     }
 
     /**
+     * Loans joined with member names and book titles in one round trip.
+     * userId filters to one member's loans (empty = all loans).
+     */
+    public List<LoanRow> findRows(String userId) {
+        String sql = "SELECT l.loan_id, l.asset_number, l.user_id, l.staff_id, l.date_created, " +
+                     "l.date_loan_start, l.date_loan_end, l.date_returned, l.status, " +
+                     "u.name AS member_name, b.title AS book_title " +
+                     "FROM LOANS l " +
+                     "JOIN USERS u ON u.user_id = l.user_id " +
+                     "JOIN BOOKS b ON b.asset_number = l.asset_number " +
+                     (userId == null || userId.isBlank() ? "" : "WHERE l.user_id = ? ") +
+                     "ORDER BY l.date_created DESC";
+        List<LoanRow> rows = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            if (userId != null && !userId.isBlank()) {
+                stmt.setString(1, userId);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new LoanRow(
+                            mapRow(rs),
+                            rs.getString("member_name"),
+                            rs.getString("book_title")));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[LoanDAO] findRows error: " + e.getMessage());
+        }
+        return rows;
+    }
+
+    public static final class LoanRow {
+        private final Loan loan;
+        private final String memberName, bookTitle;
+        public LoanRow(Loan loan, String memberName, String bookTitle) {
+            this.loan = loan;
+            this.memberName = memberName;
+            this.bookTitle = bookTitle;
+        }
+        public Loan getLoan() { return loan; }
+        public String getMemberName() { return memberName; }
+        public String getBookTitle() { return bookTitle; }
+    }
+
+    /**
      * Highest numeric loan number in use (rows are L-0001, L-0002, ...).
      * One lightweight query for generating the next loan ID.
      */

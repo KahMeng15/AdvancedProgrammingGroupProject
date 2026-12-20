@@ -167,25 +167,10 @@ public class BorrowReturnView extends VBox {
     }
 
     private java.util.List<LoanRow> loadRows() {
-        Map<String, String> memberNames = new HashMap<>();
-        for (Member member : memberDAO.findAll()) {
-            memberNames.put(member.getUserId(), member.getName());
-        }
-        Map<String, String> bookTitles = new HashMap<>();
-        for (Book book : bookDAO.findAll()) {
-            bookTitles.put(book.getAssetNumber(), book.getTitle());
-        }
-
-        // members only see their own loans
-        java.util.List<Loan> loans = librarian
-                ? loanService.findAllLoans()
-                : loanService.findLoansByUser(currentUserId);
-
+        String filter = librarian ? null : currentUserId;
         java.util.List<LoanRow> rows = new java.util.ArrayList<>();
-        for (Loan loan : loans) {
-            String memberName = memberNames.getOrDefault(loan.getUserId(), loan.getUserId());
-            String bookTitle = bookTitles.getOrDefault(loan.getAssetNumber(), loan.getAssetNumber());
-            rows.add(new LoanRow(loan, memberName, bookTitle));
+        for (com.smartlibrary.dao.LoanDAO.LoanRow row : new com.smartlibrary.dao.LoanDAO().findRows(filter)) {
+            rows.add(new LoanRow(row.getLoan(), row.getMemberName(), row.getBookTitle()));
         }
         return rows;
     }

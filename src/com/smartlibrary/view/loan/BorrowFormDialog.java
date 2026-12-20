@@ -19,7 +19,8 @@ import com.smartlibrary.dao.MemberDAO;
 import com.smartlibrary.model.Book;
 import com.smartlibrary.model.Member;
 import com.smartlibrary.model.Person;
-import com.smartlibrary.service.LoanService;import com.smartlibrary.util.AppConstants;
+import com.smartlibrary.service.LoanService;
+import com.smartlibrary.util.AppConstants;
 import com.smartlibrary.util.SessionContext;
 import com.smartlibrary.view.UiComponents;
 
@@ -83,13 +84,41 @@ public class BorrowFormDialog extends Stage {
         }
         final Book selectedBook = presetBook;
         ComboBox<String> bookSelector = new ComboBox<>();
+        TextField bookSearch = null;
         if (librarian && selectedBook == null) {
+            javafx.collections.ObservableList<String> bookOptions
+                    = javafx.collections.FXCollections.observableArrayList();
             for (Book book : bookDAO.findAll()) {
                 if ("AVAILABLE".equals(book.getStatus().name())) {
-                    bookSelector.getItems().add(book.getAssetNumber() + " — " + book.getTitle());
+                    bookOptions.add(book.getAssetNumber() + " — " + book.getTitle());
                 }
             }
+            bookSelector.setItems(bookOptions);
             bookSelector.setPromptText("Select available book");
+            bookSearch = new TextField();
+            bookSearch.setPromptText("Search book by title or ID");
+            bookSearch.textProperty().addListener((obs, old, query) -> {
+                String q = query.trim().toLowerCase();
+                if (q.isEmpty()) {
+                    bookSelector.setItems(bookOptions);
+                } else {
+                    javafx.collections.ObservableList<String> matches
+                            = javafx.collections.FXCollections.observableArrayList();
+                    for (String option : bookOptions) {
+                        if (option.toLowerCase().contains(q)) {
+                            matches.add(option);
+                        }
+                    }
+                    bookSelector.setItems(matches);
+                }
+                bookSelector.setValue(null);
+                bookSelector.hide();
+            });
+            bookSearch.focusedProperty().addListener((obs, was, is) -> {
+                if (is && !bookSelector.getItems().isEmpty()) {
+                    bookSelector.show();
+                }
+            });
         }
 
         Person current = SessionContext.getCurrentUser();
@@ -110,7 +139,8 @@ public class BorrowFormDialog extends Stage {
             addField(fields, memberRow++, "Member", new Label(current == null ? "—" : current.getName()));
         }
         if (librarian && selectedBook == null) {
-            addField(fields, memberRow++, "Book *", bookSelector);
+            addField(fields, memberRow++, "Book *", bookSearch);
+            addField(fields, memberRow++, "", bookSelector);
         } else if (librarian) {
             addField(fields, memberRow++, "Book",
                     new Label(selectedBook.getTitle()));

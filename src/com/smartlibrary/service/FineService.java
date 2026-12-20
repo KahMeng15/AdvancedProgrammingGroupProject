@@ -24,45 +24,61 @@ public class FineService {
     private final FineCalculator calculator = new FineCalculator();
 
     public List<FineRecord> findFineRecords(String userId, boolean librarianView) {
-        List<Loan> loans = new ArrayList<>();
-        for (Loan loan : loanDAO.findByUserId(userId)) {
-            if (isFineRelevant(loan)) {
-                loans.add(loan);
-            }
-        }
-        // a fine only matters when the loan went past its due date
-        if (librarianView) {
-            loans = new ArrayList<>(loanDAO.findAll());
-            loans.removeIf(loan -> !isFineRelevant(loan));
-        }
-
-        Map<String, Double> paidByLoan = new HashMap<>();
-        for (com.smartlibrary.model.Transaction tx : transactionDAO.findAll()) {
-            double paid = paidByLoan.getOrDefault(tx.getLoanId(), 0.0);
-            paidByLoan.put(tx.getLoanId(), paid + tx.getAmount());
-        }
-
+        String sql = "SELECT l.loan_id, l.user_id, l.asset_number, l.status, " +
+                     "l.date_loan_end, l.date_returned, " +
+                     "u.name AS member_name, b.title AS book_title, " +
+                     "NVL(SUM(t.amount), 0) AS paid " +
+                     "FROM LOANS l " +
+                     "JOIN USERS u ON u.user_id = l.user_id " +
+                     "JOIN BOOKS b ON b.asset_number = l.asset_number " +
+                     "LEFT JOIN TRANSACTIONS t ON t.loan_id = l.loan_id " +
+                     (librarianView ? "" : "WHERE l.user_id = ? ") +
+                     "GROUP BY l.loan_id, l.user_id, l.asset_number, l.status, " +
+                     "l.date_loan_end, l.date_returned, u.name, b.title";
         List<FineRecord> records = new ArrayList<>();
-        for (Loan loan : loans) {
-            double fine = calculator.calculateFine(loan.getDateLoanEnd(), null);
-            if (loan.getStatus() == LoanStatus.RETURNED) {
-                fine = calculator.calculateFine(loan.getDateLoanEnd(), loan.getDateReturned());
+        try (java.sql.Connection conn = com.smartlibrary.util.DatabaseConnection.getConnection();
+             java.sql.PreparedStatement stmt = conn.prepareStatement(sql)) {
+            if (!librarianView) {
+                stmt.setString(1, userId);
             }
-            if (fine <= 0) {
-                continue;
+            try (java.sql.ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Loan loan = new Loan(rs.getString("loan_id"),
+                            rs.getString("asset_number"), rs.getString("user_id"),
+                            null, null, null,
+                            toDate(rs.getDate("date_loan_end")),
+                            toDate(rs.getDate("date_returned")),
+                            LoanStatus.valueOf(rs.getString("status")));
+                    if (!isFineRelevant(loan)) {
+                        continue;
+                    }
+                    double fine = calculator.calculateFine(loan.getDateLoanEnd(),
+                            loan.getStatus() == LoanStatus.RETURNED ? loan.getDateReturned() : null);
+                    if (fine <= 0) {
+                        continue;
+                    }
+                    double paid = rs.getDouble("paid");
+                    records.add(new FineRecord(
+                            loan.getLoanId(),
+                            loan.getUserId(),
+                            loan.getAssetNumber(),
+                            rs.getString("member_name"),
+                            rs.getString("book_title"),
+                            calculator.calculateDaysLate(loan.getDateLoanEnd(),
+                                    loan.getStatus() == LoanStatus.RETURNED ? loan.getDateReturned() : null),
+                            fine,
+                            paid,
+                            paid >= fine));
+                }
             }
-            double paid = paidByLoan.getOrDefault(loan.getLoanId(), 0.0);
-            records.add(new FineRecord(
-                    loan.getLoanId(),
-                    loan.getUserId(),
-                    loan.getAssetNumber(),
-                    calculator.calculateDaysLate(loan.getDateLoanEnd(),
-                            loan.getStatus() == LoanStatus.RETURNED ? loan.getDateReturned() : null),
-                    fine,
-                    paid,
-                    paid >= fine));
+        } catch (Exception e) {
+            System.err.println("[FineService] findFineRecords error: " + e.getMessage());
         }
         return records;
+    }
+
+    private static java.time.LocalDate toDate(java.sql.Date date) {
+        return date == null ? null : date.toLocalDate();
     }
 
     private boolean isFineRelevant(Loan loan) {
@@ -103,15 +119,17 @@ public class FineService {
     }
 
     public static final class FineRecord {
-        private final String loanId, userId, assetNumber;
+        private final String loanId, userId, assetNumber, memberName, bookTitle;
         private final long daysLate;
         private final double fine, paid;
 
-        public FineRecord(String loanId, String userId, String assetNumber,
-                          long daysLate, double fine, double paid, boolean settled) {
+        public FineRecord(String loanId, String userId, String assetNumber, String memberName,
+                          String bookTitle, long daysLate, double fine, double paid, boolean settled) {
             this.loanId = loanId;
             this.userId = userId;
             this.assetNumber = assetNumber;
+            this.memberName = memberName;
+            this.bookTitle = bookTitle;
             this.daysLate = daysLate;
             this.fine = fine;
             this.paid = paid;
@@ -121,6 +139,8 @@ public class FineService {
         public String getLoanId() { return loanId; }
         public String getUserId() { return userId; }
         public String getAssetNumber() { return assetNumber; }
+        public String getMemberName() { return memberName; }
+        public String getBookTitle() { return bookTitle; }
         public long getDaysLate() { return daysLate; }
         public double getFine() { return fine; }
         public double getPaid() { return paid; }
