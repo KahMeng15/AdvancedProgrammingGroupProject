@@ -213,8 +213,8 @@ public class OverdueFinesView extends VBox {
             setFeedbackError("This fine is already fully paid.");
             return;
         }
-        new RecordPaymentDialog(getScene().getWindow(), selected.getLoan(),
-                selected.getMember(), String.format("RM%.2f", selected.getFineAmount()))
+        new RecordPaymentDialog(getScene().getWindow(), selected.getRecord(),
+                selected.getMember())
                 .showAndWait();
         refresh.run();
         feedback.setText("Payment recorded for " + selected.getLoan()
@@ -241,5 +241,6 @@ public class OverdueFinesView extends VBox {
         public String getFine() { return String.format("RM%.2f", record.getFine()); }
         public double getFineAmount() { return record.getFine(); }
         public String getPayment() { return record.isSettled() ? "Paid" : "Unpaid"; }
+        public FineRecord getRecord() { return record; }
     }
 }

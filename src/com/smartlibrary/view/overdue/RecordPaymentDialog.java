@@ -11,15 +11,18 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import com.smartlibrary.service.FineService;
+import com.smartlibrary.service.FineService.FineRecord;
 import com.smartlibrary.view.UiComponents;
 
 public class RecordPaymentDialog extends Stage {
-    public RecordPaymentDialog(Window owner, String loanId, String member, String fine) {
+    public RecordPaymentDialog(Window owner, FineRecord record, String member) {
         initOwner(owner);
         initModality(Modality.WINDOW_MODAL);
         setTitle("Record payment");
 
-        TextField amount = new TextField(fine.replace("RM", "").trim());
+        String loanId = record.getLoanId();
+        double outstanding = Math.max(record.getFine() - record.getPaid(), 0);
+        TextField amount = new TextField(String.format("%.2f", outstanding));
         ComboBox<String> method = new ComboBox<>();
         method.getItems().addAll("CASH", "CARD", "ONLINE_BANKING");
         method.setValue("CASH");
@@ -30,8 +33,11 @@ public class RecordPaymentDialog extends Stage {
         fields.getStyleClass().add("dialog-form");
         add(fields, 0, "Loan ID", new Label(loanId));
         add(fields, 1, "Member", new Label(member));
-        add(fields, 2, "Amount (RM)", amount);
-        add(fields, 3, "Payment method", method);
+        add(fields, 2, "Fine", new Label(String.format("RM%.2f", record.getFine())));
+        add(fields, 3, "Already paid", new Label(String.format("RM%.2f", record.getPaid())));
+        add(fields, 4, "Outstanding", new Label(String.format("RM%.2f", outstanding)));
+        add(fields, 5, "Amount (RM)", amount);
+        add(fields, 6, "Payment method", method);
 
         Label feedback = new Label();
         feedback.setWrapText(true);
@@ -53,6 +59,19 @@ public class RecordPaymentDialog extends Stage {
             }
             if (value <= 0) {
                 feedback.setText("Amount must be greater than zero.");
+                feedback.setStyle("-fx-text-fill: #b42318;");
+                return;
+            }
+            if (value > outstanding + 0.001) {
+                feedback.setText(String.format(
+                        "Amount exceeds the outstanding balance of RM%.2f.", outstanding));
+                feedback.setStyle("-fx-text-fill: #b42318;");
+                return;
+            }
+            if (value < outstanding - 0.001) {
+                feedback.setText(String.format(
+                        "Full payment of RM%.2f is required. Enter the outstanding balance.",
+                        outstanding));
                 feedback.setStyle("-fx-text-fill: #b42318;");
                 return;
             }

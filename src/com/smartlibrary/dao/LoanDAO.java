@@ -362,7 +362,8 @@ public class LoanDAO implements BaseDAO<Loan, String> {
      * One lightweight query for generating the next loan ID.
      */
     public int findMaxLoanNumber() {
-        String sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(loan_id, 3))), 0) FROM LOANS WHERE loan_id LIKE 'L-%'";
+        String sql = "SELECT NVL(MAX(TO_NUMBER(SUBSTR(loan_id, 3))), 0) FROM LOANS " +
+                     "WHERE REGEXP_LIKE(loan_id, '^L-[0-9]+$')";
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {

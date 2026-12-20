@@ -21,7 +21,7 @@ public class LoanService {
     private final LoanDAO loanDAO = new LoanDAO();
     private final BookDAO bookDAO = new BookDAO();
 
-    public void requestBorrow(Member member, String assetNumber) throws LoanException {
+    public String requestBorrow(Member member, String assetNumber) throws LoanException {
         Book book = bookDAO.findById(assetNumber).orElse(null);
         if (book == null) {
             throw new LoanException("Book not found: " + assetNumber);
@@ -48,6 +48,7 @@ public class LoanService {
                 null,
                 LoanStatus.PENDING);
         loanDAO.insert(request);
+        return request.getLoanId();
     }
 
     public void approveBorrow(String loanId, String librarianId) throws LoanException {

@@ -15,9 +15,9 @@
 -- ---------------------------------------------------------------------
 -- 1. CLEAN previous demo rows (children before parents)
 -- ---------------------------------------------------------------------
-DELETE FROM NOTIFICATIONS WHERE notification_id LIKE 'N-L-D%';
-DELETE FROM TRANSACTIONS   WHERE transaction_id LIKE 'T-0001' AND loan_id LIKE 'L-D%';
-DELETE FROM LOANS          WHERE loan_id LIKE 'L-D%';
+DELETE FROM NOTIFICATIONS WHERE notification_id LIKE 'N-L-000%';
+DELETE FROM TRANSACTIONS   WHERE transaction_id LIKE 'T-0001' AND loan_id LIKE 'L-000%';
+DELETE FROM LOANS          WHERE loan_id LIKE 'L-000%';
 
 -- ---------------------------------------------------------------------
 -- 2. DEMO USERS (skipped if already present from schema.sql seed)
@@ -98,57 +98,57 @@ WHERE NOT EXISTS (SELECT 1 FROM BOOKS WHERE asset_number = 'B017');
 -- ---------------------------------------------------------------------
 -- Active: Hani, due in 10 days
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D01', 'B007', 'ST234', 'U001', SYSDATE - 4, SYSDATE - 4, SYSDATE + 10, NULL, 'ACTIVE');
+VALUES ('L-0002', 'B007', 'ST234', 'U001', SYSDATE - 4, SYSDATE - 4, SYSDATE + 10, NULL, 'ACTIVE');
 
 -- Active: Hani, due in 3 days (shows "Due Soon")
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D02', 'B008', 'ST234', 'U001', SYSDATE - 11, SYSDATE - 11, SYSDATE + 3, NULL, 'ACTIVE');
+VALUES ('L-0003', 'B008', 'ST234', 'U001', SYSDATE - 11, SYSDATE - 11, SYSDATE + 3, NULL, 'ACTIVE');
 
 -- Overdue: Jane, 8 days late (RM4.00)
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D03', 'B010', 'STF33', 'U001', SYSDATE - 22, SYSDATE - 22, SYSDATE - 8, NULL, 'OVERDUE');
+VALUES ('L-0004', 'B010', 'STF33', 'U001', SYSDATE - 22, SYSDATE - 22, SYSDATE - 8, NULL, 'OVERDUE');
 
 -- Overdue: John, 2 days late (RM1.00)
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D04', 'B014', 'U002', 'U001', SYSDATE - 16, SYSDATE - 16, SYSDATE - 2, NULL, 'OVERDUE');
+VALUES ('L-0005', 'B014', 'U002', 'U001', SYSDATE - 16, SYSDATE - 16, SYSDATE - 2, NULL, 'OVERDUE');
 
 -- Overdue: Hani, 5 days late (RM2.50)
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D05', 'B003', 'ST234', 'U001', SYSDATE - 19, SYSDATE - 19, SYSDATE - 5, NULL, 'OVERDUE');
+VALUES ('L-0006', 'B003', 'ST234', 'U001', SYSDATE - 19, SYSDATE - 19, SYSDATE - 5, NULL, 'OVERDUE');
 
 -- Returned on time: Hani (no fine)
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D06', 'B013', 'ST234', 'U001', SYSDATE - 20, SYSDATE - 20, SYSDATE - 6, SYSDATE - 6, 'RETURNED');
+VALUES ('L-0007', 'B013', 'ST234', 'U001', SYSDATE - 20, SYSDATE - 20, SYSDATE - 6, SYSDATE - 6, 'RETURNED');
 
 -- Returned 3 days late: John, unpaid fine RM1.50 (use for the Record Payment demo)
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D07', 'B017', 'U002', 'U001', SYSDATE - 24, SYSDATE - 24, SYSDATE - 3, SYSDATE, 'RETURNED');
+VALUES ('L-0008', 'B017', 'U002', 'U001', SYSDATE - 24, SYSDATE - 24, SYSDATE - 3, SYSDATE, 'RETURNED');
 
 -- Returned 1 day late: Hani, fine RM0.50 already paid
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D08', 'B004', 'ST234', 'U001', SYSDATE - 26, SYSDATE - 26, SYSDATE - 1, SYSDATE, 'RETURNED');
+VALUES ('L-0009', 'B004', 'ST234', 'U001', SYSDATE - 26, SYSDATE - 26, SYSDATE - 1, SYSDATE, 'RETURNED');
 
 -- Pending borrow requests (librarian can approve/reject live)
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D09', 'B016', 'ST234', 'ST234', SYSDATE, NULL, NULL, NULL, 'PENDING');
+VALUES ('L-0010', 'B016', 'ST234', 'ST234', SYSDATE, NULL, NULL, NULL, 'PENDING');
 
 INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, date_loan_start, date_loan_end, date_returned, status)
-VALUES ('L-D10', 'B015', 'U002', 'U002', SYSDATE, NULL, NULL, NULL, 'PENDING');
+VALUES ('L-0011', 'B015', 'U002', 'U002', SYSDATE, NULL, NULL, NULL, 'PENDING');
 
 -- ---------------------------------------------------------------------
 -- 5. FINE PAYMENT + NOTIFICATIONS
 -- ---------------------------------------------------------------------
 INSERT INTO TRANSACTIONS (transaction_id, loan_id, amount, payment_date, payment_method)
-VALUES ('T-0001', 'L-D08', 1.00, SYSDATE, 'CARD');
+VALUES ('T-0001', 'L-0009', 1.00, SYSDATE, 'CARD');
 
 INSERT INTO NOTIFICATIONS (notification_id, user_id, loan_id, message, notification_date, is_read)
-VALUES ('N-L-D03', 'STF33', 'L-D03', 'Your loan L-D03 is overdue. A fine of RM0.50 per day applies.', SYSDATE, 0);
+VALUES ('N-L-0004', 'STF33', 'L-0004', 'Your loan L-0004 is overdue. A fine of RM0.50 per day applies.', SYSDATE, 0);
 
 INSERT INTO NOTIFICATIONS (notification_id, user_id, loan_id, message, notification_date, is_read)
-VALUES ('N-L-D04', 'U002', 'L-D04', 'Your loan L-D04 is overdue. A fine of RM0.50 per day applies.', SYSDATE, 0);
+VALUES ('N-L-0005', 'U002', 'L-0005', 'Your loan L-0005 is overdue. A fine of RM0.50 per day applies.', SYSDATE, 0);
 
 INSERT INTO NOTIFICATIONS (notification_id, user_id, loan_id, message, notification_date, is_read)
-VALUES ('N-L-D05', 'ST234', 'L-D05', 'Your loan L-D05 is overdue. A fine of RM0.50 per day applies.', SYSDATE, 0);
+VALUES ('N-L-0006', 'ST234', 'L-0006', 'Your loan L-0006 is overdue. A fine of RM0.50 per day applies.', SYSDATE, 0);
 
 -- Copies currently out on active/overdue loans
 UPDATE BOOKS SET status = 'BORROWED' WHERE asset_number IN ('B003', 'B007', 'B008', 'B010', 'B014');

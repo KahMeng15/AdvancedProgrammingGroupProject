@@ -19,9 +19,7 @@ import com.smartlibrary.dao.MemberDAO;
 import com.smartlibrary.model.Book;
 import com.smartlibrary.model.Member;
 import com.smartlibrary.model.Person;
-import com.smartlibrary.model.enums.LoanStatus;
-import com.smartlibrary.service.LoanService;
-import com.smartlibrary.util.AppConstants;
+import com.smartlibrary.service.LoanService;import com.smartlibrary.util.AppConstants;
 import com.smartlibrary.util.SessionContext;
 import com.smartlibrary.view.UiComponents;
 
@@ -43,12 +41,40 @@ public class BorrowFormDialog extends Stage {
 
         Map<String, Member> membersById = new HashMap<>();
         ComboBox<String> memberSelector = new ComboBox<>();
+        TextField memberSearch = null;
         if (librarian) {
+            javafx.collections.ObservableList<String> memberOptions
+                    = javafx.collections.FXCollections.observableArrayList();
             for (Member member : memberDAO.findAll()) {
                 membersById.put(member.getUserId(), member);
-                memberSelector.getItems().add(member.getUserId() + " — " + member.getName());
+                memberOptions.add(member.getUserId() + " — " + member.getName());
             }
+            memberSelector.setItems(memberOptions);
             memberSelector.setPromptText("Select member");
+            memberSearch = new TextField();
+            memberSearch.setPromptText("Search member by ID or name");
+            memberSearch.textProperty().addListener((obs, old, query) -> {
+                String q = query.trim().toLowerCase();
+                if (q.isEmpty()) {
+                    memberSelector.setItems(memberOptions);
+                } else {
+                    javafx.collections.ObservableList<String> matches
+                            = javafx.collections.FXCollections.observableArrayList();
+                    for (String option : memberOptions) {
+                        if (option.toLowerCase().contains(q)) {
+                            matches.add(option);
+                        }
+                    }
+                    memberSelector.setItems(matches);
+                }
+                memberSelector.setValue(null);
+                memberSelector.hide();
+            });
+            memberSearch.focusedProperty().addListener((obs, was, is) -> {
+                if (is && !memberSelector.getItems().isEmpty()) {
+                    memberSelector.show();
+                }
+            });
         }
 
         Book presetBook = null;
@@ -76,20 +102,24 @@ public class BorrowFormDialog extends Stage {
         fields.setHgap(16);
         fields.setVgap(10);
         fields.getStyleClass().add("dialog-form");
+        int memberRow = 0;
+        if (librarian) {
+            addField(fields, memberRow++, "Member *", memberSearch);
+            addField(fields, memberRow++, "", memberSelector);
+        } else {
+            addField(fields, memberRow++, "Member", new Label(current == null ? "—" : current.getName()));
+        }
         if (librarian && selectedBook == null) {
-            addField(fields, 0, "Member *", memberSelector);
-            addField(fields, 1, "Book *", bookSelector);
+            addField(fields, memberRow++, "Book *", bookSelector);
         } else if (librarian) {
-            addField(fields, 0, "Member *", memberSelector);
-            addField(fields, 1, "Book",
+            addField(fields, memberRow++, "Book",
                     new Label(selectedBook.getTitle()));
         } else {
-            addField(fields, 0, "Member", new Label(current == null ? "—" : current.getName()));
-            addField(fields, 1, "Book",
+            addField(fields, memberRow++, "Book",
                     new Label(selectedBook == null ? "—" : selectedBook.getTitle()));
         }
-        addField(fields, 2, "Loan start", start);
-        addField(fields, 3, "Due date (14 days)", dueLabel);
+        addField(fields, memberRow++, "Loan start", start);
+        addField(fields, memberRow, "Due date (14 days)", dueLabel);
 
         Label feedback = new Label();
         feedback.setWrapText(true);
@@ -123,8 +153,8 @@ public class BorrowFormDialog extends Stage {
                     return;
                 }
                 try {
-                    loanService.requestBorrow(member, book.getAssetNumber());
-                    loanService.approveBorrow(nextPendingLoanId(loanService), member.getUserId());
+                    String loanId = loanService.requestBorrow(member, book.getAssetNumber());
+                    loanService.approveBorrow(loanId, member.getUserId());
                     close();
                 } catch (Exception e) {
                     feedback.setText(e.getMessage());
@@ -160,15 +190,6 @@ public class BorrowFormDialog extends Stage {
         UiComponents.applyStylesheet(getScene());
         setMinWidth(480);
         setMinHeight(320);
-    }
-
-    private String nextPendingLoanId(LoanService service) {
-        for (com.smartlibrary.model.Loan loan : service.findAllLoans()) {
-            if (loan.getStatus() == LoanStatus.PENDING) {
-                return loan.getLoanId();
-            }
-        }
-        return null;
     }
 
     private void addField(GridPane grid, int row, String labelText, javafx.scene.Node field) {

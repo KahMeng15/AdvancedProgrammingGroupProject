@@ -1,6 +1,7 @@
 package com.smartlibrary.util;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.sql.Connection;
@@ -8,6 +9,8 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 /**
@@ -20,8 +23,6 @@ public class DatabaseConnection {
     private static String username = "SYSTEM";
     private static String password = "password";
     private static final String DRIVER_CLASS = "oracle.jdbc.OracleDriver";
-
-    private static Connection connection = null;
 
     // Load custom properties if db.properties exists on classpath
     static {
@@ -45,42 +46,27 @@ public class DatabaseConnection {
     }
 
     /**
-     * Retrieves the singleton active database connection.
-     * Re-opens the connection if it was closed or not yet initialized.
+     * Opens a fresh database connection. Callers own the returned connection
+     * and close it (directly or via try-with-resources), so concurrent
+     * readers never share or close each other's connection.
      *
-     * @return active {@link Connection}
+     * @return new {@link Connection}
      * @throws SQLException if connection fails
      */
-    public static synchronized Connection getConnection() throws SQLException {
+    public static Connection getConnection() throws SQLException {
         try {
-            if (connection == null || connection.isClosed()) {
-                Class.forName(DRIVER_CLASS);
-                // fetch more rows per round trip over the network
-                System.setProperty("oracle.jdbc.defaultRowPrefetch", "100");
-                connection = DriverManager.getConnection(url, username, password);
-            }
+            Class.forName(DRIVER_CLASS);
+            System.setProperty("oracle.jdbc.defaultRowPrefetch", "100");
+            return DriverManager.getConnection(url, username, password);
         } catch (ClassNotFoundException e) {
             throw new SQLException("Oracle JDBC Driver not found. Ensure ojdbc.jar is inside the lib/ folder.", e);
         }
-        return connection;
     }
 
     /**
-     * Gracefully closes the active database connection.
+     * Kept for compatibility; no shared connection to close.
      */
-    public static synchronized void closeConnection() {
-        if (connection != null) {
-            try {
-                if (!connection.isClosed()) {
-                    connection.close();
-                    System.out.println("[DatabaseConnection] Connection closed.");
-                }
-            } catch (SQLException e) {
-                System.err.println("[DatabaseConnection] Error closing connection: " + e.getMessage());
-            } finally {
-                connection = null;
-            }
-        }
+    public static void closeConnection() {
     }
 
     /**
@@ -117,52 +103,73 @@ public class DatabaseConnection {
                 return;
             }
 
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(in));
-                 Connection conn = getConnection();
-                 Statement stmt = conn.createStatement()) {
-
-                StringBuilder sqlBuilder = new StringBuilder();
-                String line;
-                boolean inPlSqlBlock = false;
-
-                while ((line = reader.readLine()) != null) {
-                    line = line.trim();
-                    if (line.isEmpty() || line.startsWith("--")) {
-                        continue;
-                    }
-                    if (line.equalsIgnoreCase("BEGIN")) {
-                        inPlSqlBlock = true;
-                        continue;
-                    }
-                    if (inPlSqlBlock) {
-                        if (line.equals("/") || line.equalsIgnoreCase("END;")) {
-                            inPlSqlBlock = false;
-                        }
-                        continue;
-                    }
-
-                    sqlBuilder.append(line).append(" ");
-                    if (line.endsWith(";")) {
-                        String sql = sqlBuilder.toString();
-                        sql = sql.substring(0, sql.length() - 1).trim(); // remove trailing semicolon
-                        sqlBuilder.setLength(0);
-
-                        try {
-                            stmt.execute(sql);
-                        } catch (SQLException ex) {
-                            // Suppress drop table errors if table does not exist
-                            if (!sql.toUpperCase().startsWith("DROP")) {
-                                System.err.println("[DatabaseConnection] Warning executing: " + sql + " -> " + ex.getMessage());
-                            }
-                        }
-                    }
+            for (String sql : parseStatements(new BufferedReader(new InputStreamReader(in)))) {
+                try (Connection conn = getConnection();
+                     Statement stmt = conn.createStatement()) {
+                    stmt.execute(sql);
+                } catch (SQLException ex) {
+                    System.err.println("[DatabaseConnection] Warning executing: "
+                            + firstLine(sql) + " -> " + ex.getMessage());
                 }
-                System.out.println("[DatabaseConnection] Database schema initialized successfully.");
             }
+            System.out.println("[DatabaseConnection] Database schema initialized successfully.");
         } catch (Exception e) {
             System.err.println("[DatabaseConnection] Error initializing schema: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Splits a SQL script into executable statements. Lines before a ";" are
+     * accumulated into one statement; a lone "/" terminates an anonymous
+     * PL/SQL block (BEGIN ... END;).
+     */
+    private static List<String> parseStatements(BufferedReader reader) throws IOException {
+        List<String> statements = new ArrayList<>();
+        StringBuilder sqlBuilder = new StringBuilder();
+        boolean inPlSqlBlock = false;
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("--")) {
+                continue;
+            }
+            if (trimmed.equals("/")) {
+                if (sqlBuilder.length() > 0) {
+                    statements.add(sqlBuilder.toString().trim());
+                    sqlBuilder.setLength(0);
+                    inPlSqlBlock = false;
+                }
+                continue;
+            }
+            sqlBuilder.append(trimmed).append("\n");
+            if (inPlSqlBlock) {
+                continue;
+            }
+            if (trimmed.equalsIgnoreCase("BEGIN") || trimmed.equalsIgnoreCase("DECLARE")) {
+                inPlSqlBlock = true;
+                continue;
+            }
+            if (trimmed.endsWith(";")) {
+                String sql = sqlBuilder.toString().trim();
+                sqlBuilder.setLength(0);
+                if (sql.endsWith(";")) {
+                    sql = sql.substring(0, sql.length() - 1).trim();
+                }
+                if (!sql.isEmpty()) {
+                    statements.add(sql);
+                }
+            }
+        }
+        if (sqlBuilder.length() > 0) {
+            statements.add(sqlBuilder.toString().trim());
+        }
+        return statements;
+    }
+
+    private static String firstLine(String sql) {
+        String line = sql.split("\n")[0];
+        return line.length() > 80 ? line.substring(0, 80) : line;
     }
 
 }
