@@ -49,7 +49,9 @@ public class BookManagementView extends VBox {
         category.setValue(ALL_CATEGORIES);
         category.setPromptText("Category");
 
-        availability.getItems().add(ALL_AVAILABILITY);
+        availability.getItems().addAll(ALL_AVAILABILITY,
+                BookStatus.AVAILABLE.name(), BookStatus.BORROWED.name(),
+                BookStatus.RESERVED.name(), BookStatus.LOST.name());
         availability.setValue(ALL_AVAILABILITY);
         availability.setPromptText("Availability");
         HBox filters = new HBox(8, search, category, availability);

@@ -75,7 +75,9 @@ public class OverdueFinesView extends VBox {
         getChildren().add(cards);
 
         TextField search = new TextField();
-        search.setPromptText("Search by loan ID, member or book");
+        search.setPromptText(librarian
+                ? "Search by loan ID, member or book"
+                : "Search by loan ID or book");
         HBox.setHgrow(search, Priority.ALWAYS);
         paymentFilter.getItems().addAll(ALL_PAYMENTS, "Unpaid", "Paid");
         paymentFilter.setValue(librarian ? "Unpaid" : ALL_PAYMENTS);
@@ -97,10 +99,10 @@ public class OverdueFinesView extends VBox {
         table.getColumns().add(column("Fine", "fine"));
         table.getColumns().add(column("Payment", "payment"));
 
+        Runnable reload = () -> source.setAll(loadRows());
         Runnable applyFilter = () -> {
             String query = search.getText().trim().toLowerCase();
             String payment = paymentFilter.getValue();
-            source.setAll(loadRows());
             filtered.setPredicate(row -> {
                 boolean matchesText = query.isEmpty()
                         || row.getLoan().toLowerCase().contains(query)
@@ -126,6 +128,7 @@ public class OverdueFinesView extends VBox {
             finesValue.setText(String.format("RM%.2f", total));
         };
 
+        reload.run();
         applyFilter.run();
         search.textProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
         paymentFilter.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
@@ -145,13 +148,20 @@ public class OverdueFinesView extends VBox {
             }
         });
         Button refresh = new Button("Refresh");
-        refresh.setOnAction(event -> applyFilter.run());
+        refresh.setOnAction(event -> {
+            reload.run();
+            applyFilter.run();
+        });
         HBox actions = new HBox(8, details, refresh);
         actions.getStyleClass().add("table-actions");
 
         if (librarian) {
+            Runnable afterMutation = () -> {
+                reload.run();
+                applyFilter.run();
+            };
             Button recordPayment = UiComponents.actionButton("Record Payment");
-            recordPayment.setOnAction(event -> recordPayment(table, applyFilter));
+            recordPayment.setOnAction(event -> recordPayment(table, afterMutation));
             actions.getChildren().add(recordPayment);
             if (checker != null) {
                 Button runCheck = new Button("Run Overdue Check");
@@ -161,7 +171,10 @@ public class OverdueFinesView extends VBox {
                     checker.runCheckNow();
                     PauseTransition done = new PauseTransition(
                             Duration.seconds(4));
-                    done.setOnFinished(event2 -> applyFilter.run());
+                    done.setOnFinished(event2 -> {
+                        reload.run();
+                        applyFilter.run();
+                    });
                     done.play();
                 });
                 actions.getChildren().add(runCheck);

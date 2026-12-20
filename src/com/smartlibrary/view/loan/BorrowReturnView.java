@@ -53,7 +53,9 @@ public class BorrowReturnView extends VBox {
                         : "Your borrow requests, current loans, and return requests"));
 
         TextField search = new TextField();
-        search.setPromptText("Search by loan ID, member, or book title");
+        search.setPromptText(librarian
+                ? "Search by loan ID, member, or book title"
+                : "Search by loan ID or book title");
         HBox.setHgrow(search, Priority.ALWAYS);
 
         statusFilter.getItems().addAll(ALL_STATUSES, "Pending", "Active", "Overdue", "Returned");
@@ -76,10 +78,10 @@ public class BorrowReturnView extends VBox {
         table.setItems(filtered);
         UiComponents.setTableRows(table, 6);
 
+        Runnable reload = () -> source.setAll(loadRows());
         Runnable applyFilter = () -> {
             String query = search.getText().trim().toLowerCase();
             String status = statusFilter.getValue();
-            source.setAll(loadRows());
             filtered.setPredicate(row -> {
                 boolean matchesText = query.isEmpty()
                         || row.getLoanId().toLowerCase().contains(query)
@@ -93,6 +95,7 @@ public class BorrowReturnView extends VBox {
                     + (filtered.size() == 1 ? "loan record" : "loan records"));
         };
 
+        reload.run();
         applyFilter.run();
         search.textProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
         statusFilter.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter.run());
@@ -104,7 +107,10 @@ public class BorrowReturnView extends VBox {
         });
 
         Button refresh = new Button("Refresh");
-        refresh.setOnAction(event -> applyFilter.run());
+        refresh.setOnAction(event -> {
+            reload.run();
+            applyFilter.run();
+        });
 
         HBox actions = new HBox(8, viewDetails, refresh);
         actions.getStyleClass().add("table-actions");
@@ -114,9 +120,13 @@ public class BorrowReturnView extends VBox {
             Button approve = new Button("Approve Request");
             Button reject = new Button("Reject Request");
             Button confirmReturn = new Button("Confirm Return");
-            approve.setOnAction(event -> approveSelected(table, applyFilter));
-            reject.setOnAction(event -> rejectSelected(table, applyFilter));
-            confirmReturn.setOnAction(event -> confirmReturnSelected(table, applyFilter));
+            Runnable afterMutation = () -> {
+                reload.run();
+                applyFilter.run();
+            };
+            approve.setOnAction(event -> approveSelected(table, afterMutation));
+            reject.setOnAction(event -> rejectSelected(table, afterMutation));
+            confirmReturn.setOnAction(event -> confirmReturnSelected(table, afterMutation));
             actions.getChildren().addAll(approve, reject, confirmReturn);
         }
 
