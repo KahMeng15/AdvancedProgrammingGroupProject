@@ -1,6 +1,4 @@
 package com.smartlibrary.view.member;
-
-import java.security.SecureRandom;
 import java.time.LocalDate;
 
 import javafx.geometry.Insets;
@@ -24,7 +22,6 @@ import com.smartlibrary.view.UiComponents;
 public class MemberFormDialog extends Stage {
 
     private final MemberDAO dao = new MemberDAO();
-    private final SecureRandom random = new SecureRandom();
 
     public MemberFormDialog(Window owner) {
         this(owner, null);
@@ -79,33 +76,8 @@ public class MemberFormDialog extends Stage {
 
         Label feedback = new Label();
 
-        TextField password = new TextField();
-        password.setEditable(false);
-
-        Button generatePassword = new Button(
-                "Generate New Password"
-        );
-
-        if (isNewMember) {
-            password.setText(generateTemporaryPassword());
-        } else {
-            password.setPromptText("Existing password is unchanged");
-            password.setDisable(true);
-            generatePassword.setDisable(true);
-        }
-
-        generatePassword.setOnAction(event ->
-                password.setText(generateTemporaryPassword())
-        );
-
-        HBox passwordBox = new HBox(
-                8,
-                password,
-                generatePassword
-        );
-
-        HBox.setHgrow(password, Priority.ALWAYS);
-        password.setMaxWidth(Double.MAX_VALUE);
+        PasswordField password = new PasswordField();
+        password.setPromptText("Enter a password for the member");
 
         // the ID label follows the chosen member type
         Runnable updateIdentityField = () -> {
@@ -145,8 +117,8 @@ public class MemberFormDialog extends Stage {
             addField(
                     fields,
                     5,
-                    "Temporary Password",
-                    passwordBox
+                    "Password *",
+                    password
             );
         }
 
@@ -251,7 +223,6 @@ public class MemberFormDialog extends Stage {
 
                         alert.setContentText(
                                 "Login ID: " + generatedId
-                                        + "\nTemporary Password: " + passwordHash
                                         + "\n\nPlease record these login details."
                         );
 
@@ -301,31 +272,6 @@ public class MemberFormDialog extends Stage {
 
         setMinWidth(540);
         setResizable(false);
-    }
-
-    /**
-     * Generates a random 8-character temporary password
-     * mixing uppercase, lowercase and digits.
-     */
-    private String generateTemporaryPassword() {
-
-        String upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-        String lower = "abcdefghijkmnopqrstuvwxyz";
-        String digits = "23456789";
-
-        String pool = upper + lower + digits;
-
-        StringBuilder password = new StringBuilder();
-
-        password.append(upper.charAt(random.nextInt(upper.length())));
-        password.append(lower.charAt(random.nextInt(lower.length())));
-        password.append(digits.charAt(random.nextInt(digits.length())));
-
-        for (int i = 3; i < 8; i++) {
-            password.append(pool.charAt(random.nextInt(pool.length())));
-        }
-
-        return password.toString();
     }
 
     // Add a labelled field to the form

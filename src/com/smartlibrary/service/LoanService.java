@@ -47,7 +47,9 @@ public class LoanService {
                 null,
                 null,
                 LoanStatus.PENDING);
-        loanDAO.insert(request);
+        if (!loanDAO.insertRequest(request)) {
+            throw new LoanException("Could not submit the borrow request — please try again.");
+        }
         return request.getLoanId();
     }
 
@@ -70,7 +72,9 @@ public class LoanService {
 
     public void rejectBorrow(String loanId) throws LoanException {
         getPendingLoan(loanId);
-        loanDAO.delete(loanId);
+        if (!loanDAO.deleteRequest(loanId)) {
+            throw new LoanException("Could not reject the request — please try again.");
+        }
     }
 
     public void confirmReturn(String loanId, LocalDate returnDate) throws LoanException {

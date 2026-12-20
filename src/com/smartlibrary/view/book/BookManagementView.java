@@ -231,6 +231,7 @@ public class BookManagementView extends VBox {
         }
         new com.smartlibrary.view.loan.BorrowFormDialog(
                 owner(), false, selected.getAsset()).showAndWait();
+        refreshBooks();
     }
 
     private void issueSelectedLoan() {

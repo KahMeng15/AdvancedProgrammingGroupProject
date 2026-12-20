@@ -96,44 +96,26 @@ public class MemberManagementView extends VBox {
         // a member matches when the text is in name/ID/email AND the type matches
         Runnable applyMemberFilter = () -> {
 
-            String query = search.getText().trim();
+            String query = search.getText().trim().toLowerCase();
             String selectedType = memberType.getValue();
 
-            try {
+            filtered.setPredicate(row -> {
+                boolean matchesText = query.isEmpty()
+                        || row.getName().toLowerCase().contains(query)
+                        || row.getUserId().toLowerCase().contains(query)
+                        || row.getEmail().toLowerCase().contains(query);
+                boolean matchesType =
+                        "All Member Types".equals(selectedType)
+                        || row.getType().equalsIgnoreCase(selectedType);
+                return matchesText && matchesType;
+            });
 
-                List<Member> results;
-
-                if (query.isEmpty()) {
-                    results = dao.findAll();
-                } else {
-                    results = dao.search(query);
-                }
-
-                source.clear();
-
-                for (Member member : results) {
-
-                    String type = member.getUserType().name();
-
-                    boolean matchesType =
-                            "All Member Types".equals(selectedType)
-                            || type.equalsIgnoreCase(selectedType);
-
-                    if (matchesType) {
-                        source.add(new MemberRow(member));
-                    }
-                }
-
-                paginationText.setText(
-                        "Showing " + source.size()
-                                + (source.size() == 1
-                                ? " member"
-                                : " members")
-                );
-
-            } catch (Exception ex) {
-                showError("Unable to search members", ex);
-            }
+            paginationText.setText(
+                    "Showing " + filtered.size()
+                            + (filtered.size() == 1
+                            ? " member"
+                            : " members")
+            );
         };
 
         register.setOnAction(event -> {

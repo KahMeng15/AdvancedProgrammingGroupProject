@@ -254,31 +254,6 @@ public class MemberDAO implements BaseDAO<Member, String> {
     }
 
     /**
-     * Live search members by name, email, student ID, or staff ID.
-     */
-    public List<Member> search(String keyword) {
-        List<Member> results = new ArrayList<>();
-        String sql = "SELECT * FROM USERS WHERE user_type IN ('STUDENT', 'STAFF') AND (" +
-                     "LOWER(name) LIKE ? OR LOWER(email) LIKE ? OR LOWER(student_id) LIKE ? OR LOWER(staff_id) LIKE ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            String pattern = "%" + (keyword == null ? "" : keyword.trim().toLowerCase()) + "%";
-            stmt.setString(1, pattern);
-            stmt.setString(2, pattern);
-            stmt.setString(3, pattern);
-            stmt.setString(4, pattern);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    results.add(mapMemberRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[MemberDAO] search error: " + e.getMessage());
-        }
-        return results;
-    }
-
-    /**
      * Authenticates ANY user (Librarian, Student, or Staff) by username and password.
      * Looks the user up by username, then verifies the password through
      * PasswordHasher (which also accepts legacy plain-text rows and lets us

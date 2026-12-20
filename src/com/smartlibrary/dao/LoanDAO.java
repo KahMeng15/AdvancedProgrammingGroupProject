@@ -202,6 +202,95 @@ public class LoanDAO implements BaseDAO<Loan, String> {
     }
 
     /**
+     * Inserts a PENDING borrow request and reserves the book in one transaction.
+     */
+    public boolean insertRequest(Loan loan) {
+        String insertLoanSql = "INSERT INTO LOANS (loan_id, asset_number, user_id, staff_id, date_created, " +
+                               "date_loan_start, date_loan_end, status) " +
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String reserveBookSql = "UPDATE BOOKS SET status = 'RESERVED' WHERE asset_number = ?";
+
+        Connection conn = null;
+        try {
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
+            try (PreparedStatement stmtLoan = conn.prepareStatement(insertLoanSql)) {
+                stmtLoan.setString(1, loan.getLoanId());
+                stmtLoan.setString(2, loan.getAssetNumber());
+                stmtLoan.setString(3, loan.getUserId());
+                stmtLoan.setString(4, loan.getStaffId());
+                stmtLoan.setDate(5, loan.getDateCreated() != null ? Date.valueOf(loan.getDateCreated()) : new Date(System.currentTimeMillis()));
+                stmtLoan.setDate(6, loan.getDateLoanStart() != null ? Date.valueOf(loan.getDateLoanStart()) : null);
+                stmtLoan.setDate(7, loan.getDateLoanEnd() != null ? Date.valueOf(loan.getDateLoanEnd()) : null);
+                stmtLoan.setString(8, LoanStatus.PENDING.name());
+                stmtLoan.executeUpdate();
+            }
+            try (PreparedStatement stmtBook = conn.prepareStatement(reserveBookSql)) {
+                stmtBook.setString(1, loan.getAssetNumber());
+                stmtBook.executeUpdate();
+            }
+            conn.commit();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("[LoanDAO] insertRequest error, rolling back: " + e.getMessage());
+            if (conn != null) {
+                try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+            }
+            return false;
+        } finally {
+            if (conn != null) {
+                try { conn.setAutoCommit(true); } catch (SQLException ex) { ex.printStackTrace(); }
+            }
+        }
+    }
+
+    /**
+     * Deletes a pending request and releases the reserved book back to AVAILABLE.
+     */
+    public boolean deleteRequest(String loanId) {
+        Connection conn = null;
+        try {
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
+            String assetNumber = null;
+            try (PreparedStatement find = conn.prepareStatement(
+                    "SELECT asset_number FROM LOANS WHERE loan_id = ?")) {
+                find.setString(1, loanId);
+                try (ResultSet rs = find.executeQuery()) {
+                    if (rs.next()) {
+                        assetNumber = rs.getString(1);
+                    }
+                }
+            }
+            if (assetNumber == null) {
+                return false;
+            }
+            try (PreparedStatement del = conn.prepareStatement(
+                    "DELETE FROM LOANS WHERE loan_id = ?")) {
+                del.setString(1, loanId);
+                del.executeUpdate();
+            }
+            try (PreparedStatement free = conn.prepareStatement(
+                    "UPDATE BOOKS SET status = 'AVAILABLE' WHERE asset_number = ? AND status = 'RESERVED'")) {
+                free.setString(1, assetNumber);
+                free.executeUpdate();
+            }
+            conn.commit();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("[LoanDAO] deleteRequest error, rolling back: " + e.getMessage());
+            if (conn != null) {
+                try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+            }
+            return false;
+        } finally {
+            if (conn != null) {
+                try { conn.setAutoCommit(true); } catch (SQLException ex) { ex.printStackTrace(); }
+            }
+        }
+    }
+
+    /**
      * Processes book return: sets date_returned, marks loan as RETURNED, and book as AVAILABLE.
      */
     public boolean processReturn(String loanId, LocalDate returnDate) {
