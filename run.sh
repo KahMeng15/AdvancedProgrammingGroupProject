@@ -27,29 +27,47 @@ REQUIRED_JARS=(
   "$MVN/com/oracle/database/jdbc/ojdbc11/23.5.0.24.07/ojdbc11-23.5.0.24.07.jar"
 )
 
+mkdir -p lib
+
+# A jar is OK only if it exists AND is a valid zip archive. A cancelled or
+# interrupted download leaves a truncated file that exists but is corrupt.
+is_valid_jar() {
+  [ -f "lib/$1" ] && unzip -tq "lib/$1" >/dev/null 2>&1
+}
+
 MISSING=()
 for url in "${REQUIRED_JARS[@]}"; do
   jar="$(basename "$url")"
-  if [ ! -f "lib/$jar" ]; then
+  if ! is_valid_jar "$jar"; then
+    if [ -f "lib/$jar" ]; then
+      echo "=== $jar is corrupt or incomplete (e.g. an interrupted download) — re-downloading ==="
+      rm -f "lib/$jar"
+    fi
     MISSING+=("$url")
   fi
 done
 
 if [ ${#MISSING[@]} -gt 0 ]; then
   echo "=== Missing ${#MISSING[@]} jar(s) in lib/ — downloading ==="
-  mkdir -p lib
   for url in "${MISSING[@]}"; do
     jar="$(basename "$url")"
     echo "  Downloading $jar ..."
-    curl -fsSL --retry 3 -o "lib/$jar" "$url" || {
+    # Download to a temp file and verify before installing, so a cancelled
+    # or failed download never leaves a broken jar in lib/.
+    if curl -fsSL --retry 3 -o "lib/$jar.tmp" "$url" && is_valid_jar "$jar.tmp"; then
+      mv "lib/$jar.tmp" "lib/$jar"
+    else
+      rm -f "lib/$jar.tmp"
       echo "" >&2
-      echo "ERROR: failed to download $jar" >&2
+      echo "ERROR: failed to download or verify $jar" >&2
       echo "       from $url" >&2
       echo "       Check your internet connection, then re-run ./run.sh" >&2
       exit 1
-    }
+    fi
   done
-  echo "=== All dependencies ready ==="
+  echo "=== All dependencies ready (all jars verified) ==="
+else
+  echo "=== All lib/ jars verified OK ==="
 fi
 
 # =====================================================================

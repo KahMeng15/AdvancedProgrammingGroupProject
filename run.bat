@@ -22,21 +22,14 @@ call :check "org/kordamp/ikonli/ikonli-fontawesome5-pack/12.3.1/ikonli-fontaweso
 call :check "com/oracle/database/jdbc/ojdbc11/23.5.0.24.07/ojdbc11-23.5.0.24.07.jar"
 
 if %MISSING_COUNT% GTR 0 (
-    echo === Missing %MISSING_COUNT% jar^(s^) in lib\ — downloading ===
+    echo === Missing or corrupt %MISSING_COUNT% jar^(s^) in lib\ — downloading ===
     if not exist "lib" mkdir "lib"
-    for %%U in (%MISSING_URLS%) do (
-        echo   Downloading %%~nxU ...
-        curl -fsSL --retry 3 -o "lib\%%~nxU" "%MVN%/%%U"
-        if errorlevel 1 (
-            echo ERROR: failed to download %%~nxU
-            echo        from %MVN%/%%U
-            echo        Check your internet connection, then re-run run.bat
-            pause
-            exit /b 1
-        )
-    )
-    echo === All dependencies ready ===
+    for %%U in (%MISSING_URLS%) do call :download_one %%U
+    echo === All dependencies ready (all jars verified) ===
+    goto :depsdone
 )
+echo === All lib\ jars verified OK ===
+:depsdone
 
 rem =====================================================================
 rem Sanity check: java present?
@@ -80,9 +73,40 @@ java --module-path "lib" --add-modules javafx.controls,org.kordamp.ikonli.core,o
 if errorlevel 1 pause
 exit /b 0
 
+:download_one
+rem Downloads one jar (path under Maven repo passed as %1), verifying before installing.
+echo   Downloading %~nx1 ...
+curl -fsSL --retry 3 -o "lib\%~nx1.tmp" "%MVN%/%~1"
+if errorlevel 1 goto :dlfail
+call :is_valid_jar "%~nx1.tmp"
+if errorlevel 1 goto :dlfail
+move /y "lib\%~nx1.tmp" "lib\%~nx1" >nul
+exit /b 0
+:dlfail
+del "lib\%~nx1.tmp" 2>nul
+echo ERROR: failed to download or verify %~nx1
+echo        from %MVN%/%~1
+echo        Check your internet connection, then re-run run.bat
+pause
+exit /b 1
+
 :check
-if not exist "lib\%~nx1" (
+rem A jar is OK only if it exists AND is a valid zip archive. A cancelled or
+rem interrupted download leaves a truncated file that exists but is corrupt.
+call :is_valid_jar "%~nx1"
+if errorlevel 1 (
+    if exist "lib\%~nx1" (
+        echo === %~nx1 is corrupt or incomplete ^(e.g. an interrupted download^) — re-downloading ===
+        del "lib\%~nx1"
+    )
     set /a MISSING_COUNT+=1
     set "MISSING_URLS=%MISSING_URLS% %~1"
 )
+exit /b 0
+
+:is_valid_jar
+rem Exits with errorlevel 1 if the file is missing or not a valid zip/jar.
+if not exist "lib\%~1" exit /b 1
+jar tf "lib\%~1" >nul 2>nul
+if errorlevel 1 exit /b 1
 exit /b 0
