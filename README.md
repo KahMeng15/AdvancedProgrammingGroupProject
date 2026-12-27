@@ -1,8 +1,14 @@
 # Smart Library Management System
 
+![App preview](preview.jpg)
+
 A JavaFX desktop application for managing a library's day-to-day operations: book catalog, members, borrowing with approval workflow, overdue tracking, and fine payments — backed by an Oracle database.
 
 > Group project for Advanced Programming (Java OOP + JavaFX + JDBC).
+
+## Demo Video
+
+[![Watch the demo](https://img.youtube.com/vi/gc8DGX-DWQc/maxresdefault.jpg)](https://youtu.be/gc8DGX-DWQc)
 
 ## Features
 
